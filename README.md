@@ -9,7 +9,7 @@ Version: see `VERSION`. Changes: `CHANGELOG.md`.
 Clone or download the kit, open its folder in Claude Code, and run **`/setup`**. It asks a few questions, installs the kit into your project folder, applies the add-ons you pick, turns on the license hook, and checks the result.
 
 - **A new project:** give `/setup` an empty or new folder. Then open that folder in Claude Code and start with `/pre-pro`: it turns your ideas into a design doc and a roadmap, one item per session.
-- **An existing project:** give `/setup` the project's folder. It moves aside any file the kit would replace, such as an old `CLAUDE.md`, into `docs/preprod/existing/`. Then open the project in Claude Code and start with `/pre-pro retrofit`: it surveys the code and drafts the design doc and a roadmap for the remaining work, for you to correct and approve.
+- **An existing project:** give `/setup` the project's folder. It moves aside any file the kit would replace, such as an old `CLAUDE.md`, into `docs/preprod/existing/`. Then open the project in Claude Code and start with `/pre-pro retrofit`: it surveys the code, maps it in the architecture doc, and drafts the design doc and a roadmap for the remaining work, for you to correct and approve.
 
 To install without `/setup`, see "Install by hand".
 
@@ -35,10 +35,10 @@ Stages use the film and game-dev sense: pre-production is planning, production i
 
 | Command | When |
 | --- | --- |
-| `/pre-pro` | Pre-production: turn ideas into the design doc and roadmap, research a question, or build a throwaway prototype. `/pre-pro retrofit` drafts them from an existing project's code. Later, plan each update |
-| `/plan-it` → `/code` → `/review-fix-commit` | Build track: one roadmap sub-step, each command in its own session |
+| `/pre-pro` | Pre-production: turn ideas into the design doc and roadmap, research a question, or build a throwaway prototype. `/pre-pro retrofit` drafts them, and the architecture doc, from an existing project's code. Later, plan each update |
+| `/plan-it` → `/code` → `/review-fix-commit` | Build track: one roadmap sub-step, each command in its own session. The review includes a clean-code review of every touched file: stacked fixes, leftovers, duplication, readability, and size. Mess in older code gets its own cleanup commit |
 | `/qa-docreview` → `/code` → `/review-fix-commit` | Quality track: at every phase gate, and when bugs or doc drift pile up |
-| `/quick-fix` | A typo, wording, a config or tuning value, or a small bug whose cause is known, from request to commit in one session. Limits: at most 3 files changed, no new files, no feature, design change, new dependency, or owner decision |
+| `/quick-fix` | A typo, wording, a config or tuning value, or a small bug whose cause is known, from request to commit in one session. It checks first that the fix doesn't stack on an earlier one. Limits: at most 3 files changed, no new files, no feature, design change, new dependency, or owner decision |
 | `/talk` | Talk an idea, question or concern through. Read-only: a hook blocks shell commands and every edit except the parking lot and decision log |
 
 **Kit settings.** Each project's `CLAUDE.md` has three settings that change how sessions behave: explanation level (`beginner` or `experienced`), Token use (`strict` or `normal`), and multiple-choice questions (`on` or `off`). The defaults are beginner, strict, and on. `RULES.md` says what each changes.
@@ -50,7 +50,7 @@ The core kit names no language, operating system, engine, or kind of project. Ad
 | Add-on | For |
 | --- | --- |
 | `creative-content` | Projects with content the owner writes: names, user-facing text, story. Claude uses placeholders such as `TODO-CONTENT` and never invents it |
-| `game` | Games: lore and in-game text placeholders, the AI-content rule, a performance budget, Git LFS. Needs `creative-content` |
+| `game` | Games: a game design checklist for pre-production, an art bible and UI guide that keep the look consistent, a lore bible with lore and in-game text placeholders, the AI-content rule, a performance budget, Git LFS. Needs `creative-content` |
 | `obsidian` | Projects whose docs you also read in Obsidian: standard Markdown links, code folders kept out of the vault. Obsidian is optional and not included |
 | `unity` | Unity projects: Unity's file and package types for the license check |
 | `windows` | Running the kit's scripts in Windows PowerShell 5.1 when PowerShell 7 isn't installed |
