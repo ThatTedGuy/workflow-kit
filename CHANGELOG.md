@@ -7,6 +7,34 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## Unreleased
+
+### Kit-owned changes
+
+- **An architecture doc in every project.** The kit's doc map in `RULES.md` adds `docs/ARCHITECTURE.md`: how the code is built now, with the repo map, each system and what it may talk to, data flow, tech debt, and a fix log. Claude updates it in the same commit as any change that adds, removes, renames, or reconnects a system, and with each round of fixes. "Each fact in one home" points to it for how a system is built, and it joins the long docs that sessions search rather than read whole.
+- **`/quick-fix` and `/review-fix-commit` keep it current:** a fix log entry with each fix, and structure changes recorded there. A project without the doc skips this.
+- **`/review-fix-commit` runs a clean-code review.** A new step reads every touched file whole, not just the diff, and checks for stacked fixes (against the fix log and Git history), leftovers such as dead code and debug output, duplicated logic, readability, and file size and structure, using the limits in `CLAUDE.md`. Findings are ranked and recorded under "Clean code" in "Review notes". Problems in the new work are fixed before the commit; problems in older code get their own cleanup commit after it. Behavior changes and file splits wait for the owner's OK, or go in the tech debt table. A problem fixed twice that comes back stops the commit and goes to the owner.
+- **`/quick-fix` checks for stacked fixes** before changing anything. It replaces an earlier fix instead of adding on top, and stops if the same problem has been fixed twice before. The fix log entry doesn't count toward its 3-file limit.
+- **`/pre-pro retrofit` fills in the architecture doc** from its survey of the existing code. The retrofit's `DESIGN.md` draft no longer lists file paths; they go in `docs/ARCHITECTURE.md`.
+
+### Added
+
+- `template/docs/ARCHITECTURE.md`, installed in new projects.
+- Two code conventions in `CLAUDE.md`: **No piled fixes** (find the cause first, check the fix log, replace an earlier fix instead of stacking on it, one commit and fix log entry per round, stop after a problem comes back twice) and **Clean code** (no leftovers or duplication; limits of 500 lines a file, 60 lines a method, and 160 characters a line, which the project can change). Also short lines on file headers, names, and tuning numbers. "Folder layout" now points to the repo map in `docs/ARCHITECTURE.md`.
+- A pre-production checklist line in `docs/ROADMAP_STATUS.md` for the architecture doc's `TODO-DESIGN:` markers.
+- **Game add-on:**
+  - New `docs/ART_BIBLE.md`: the world's look as values with LOCKED, DRAFT, or OPEN status, asset budgets, hard art rules, an engine terms table, and example setups for style tokens, an art lint hook, golden screenshots, and an art reviewer agent.
+  - New `docs/UI_GUIDE.md`: layout, type, color and contrast, components, states, input, HUD, accessibility, and hard UI rules, with the same status words.
+  - New `docs/preprod/GAME_DESIGN_CHECKLIST.md`: the game design topics `/pre-pro` works through with the owner (concept, core loop, mechanics, controls, camera, combat, enemies, economy, levels, onboarding, saves, audio, and more), each naming where its answer goes. `DESIGN.md` stays the one design doc.
+  - `docs/LORE_BIBLE.md` gains sections of prompts for the owner: canon rules, world, history, factions, characters, cultures and names, story structure, quests, choices, glossary, and a quick card. Claude still never writes canon.
+  - The add-on README adds `/pre-pro`, `/plan-it`, and `/qa-docreview` steps, tracker lines, and required docs for these.
+
+### Manual steps
+
+- Recommended, to add the architecture doc to an existing project (until then, sessions skip the architecture and fix log steps): copy `template/docs/ARCHITECTURE.md` from the kit to `docs/ARCHITECTURE.md` (replace `{{PROJECT_NAME}}` and `{{OWNER}}`), then ask Claude there to fill it in from the code, the way `/pre-pro retrofit` does. Add `docs/ARCHITECTURE.md` to "Long docs" in `CLAUDE.md`.
+- Recommended: copy the "No piled fixes" and "Clean code" lines from the kit's `template/CLAUDE.template.md`, "Code conventions", into the project's `CLAUDE.md`.
+- Optional, for a game project: copy the new game add-on files from `addons/game/files/docs/` into `docs/`, merge the lore bible's new sections into your own by hand (never overwrite your lore), and make the add-on README's new changes to `CLAUDE.md`, the tracker, and `.claude/kit-settings.psd1`.
+
 ## 1.2.0 — 2026-11-10
 
 ### Kit-owned changes

@@ -2,8 +2,10 @@
 
 Optional extras for a game project. The core kit is deliberately generic; this adds what games need:
 
-- **Lore and in-game text** stay the owner's, with `TODO-LORE` and `TODO-TEXT` placeholders and a table of when each piece of lore is needed.
+- **Lore and in-game text** stay the owner's, with `TODO-LORE` and `TODO-TEXT` placeholders, a lore bible of prompts for the owner, and a table of when each piece of lore is needed.
 - **The AI-content rule:** AI-made art and sound only as a last resort, and never AI-made text, voices, or lore.
+- **A game design checklist** that `/pre-pro` works through with the owner: core loop, mechanics, controls, combat, economy, levels, saves, and more. The answers go in `DESIGN.md` and the other docs, so `DESIGN.md` stays the one design doc.
+- **An art bible and a UI guide** that keep the game's look consistent: values with LOCKED, DRAFT, or OPEN status, hard rules Claude checks, and setups for golden screenshots and a reviewer agent.
 - **A performance budget:** target hardware and frame-time limits, checked at every phase gate.
 - **Git LFS** for models, textures, audio, and fonts.
 
@@ -18,7 +20,10 @@ It changes only files the project owns: `CLAUDE.md`, `.claude/kit-settings.psd1`
 | From `addons/game/files/` | To the project |
 | --- | --- |
 | `docs/LORE_BIBLE.md` | `docs/LORE_BIBLE.md` |
+| `docs/ART_BIBLE.md` | `docs/ART_BIBLE.md` |
+| `docs/UI_GUIDE.md` | `docs/UI_GUIDE.md` |
 | `docs/PERFORMANCE.md` | `docs/PERFORMANCE.md` |
+| `docs/preprod/GAME_DESIGN_CHECKLIST.md` | `docs/preprod/GAME_DESIGN_CHECKLIST.md` |
 | `dot-gitattributes` | `.gitattributes`, replacing the kit's |
 
 Git LFS has to be installed (https://git-lfs.com). Run `git lfs install --local` once in the project after `git init`. Fill in the engine section of `.gitattributes` with your engine's binary file types.
@@ -43,31 +48,40 @@ In "Kit settings", the "Add-ons" line lists `game`.
 
 **Under "Project docs":**
 
-- Add `docs/LORE_BIBLE.md` and `docs/PERFORMANCE.md` to the long docs.
+- Add `docs/LORE_BIBLE.md`, `docs/ART_BIBLE.md`, `docs/UI_GUIDE.md`, and `docs/PERFORMANCE.md` to the long docs.
 - Add these rows to the table:
 
 > | `docs/LORE_BIBLE.md` | Names, factions, places, story, and the "When lore is needed" table | The owner only |
+> | `docs/ART_BIBLE.md` | How the game world looks: palette, lighting, materials, asset budgets, hard art rules, and how the look is checked | Claude; the owner approves LOCKED values and any change to them |
+> | `docs/UI_GUIDE.md` | How the UI looks and behaves: layout, type, color, components, input, accessibility, and hard UI rules | Claude; the owner approves LOCKED values and any change to them |
 > | `docs/PERFORMANCE.md` | Target hardware, frame-time budget, memory limits, how to measure, and the results log | Claude; the owner approves changes to the specs, totals, or target |
+> | `docs/preprod/GAME_DESIGN_CHECKLIST.md` | The game design topics pre-production settles, and where each answer goes | `/pre-pro` ticks topics; the owner approves any marked N/A |
 
 **Under "Project additions to the commands,"** replace each "None." with:
 
 - **`/pre-pro`, design items:**
 
+  > - **Game design item:** work through `docs/preprod/GAME_DESIGN_CHECKLIST.md` with the owner, one or a few topics per session. Write each answer in the home the checklist names, and tick the topic. A topic that doesn't fit the game is marked N/A with the owner's OK.
+  > - **Art and UI item:** with the owner, set the values `docs/ART_BIBLE.md` and `docs/UI_GUIDE.md` mark as settled in pre-production, and mark each LOCKED or DRAFT. The rest stay OPEN until a step needs them.
   > - **Performance item:** fill in `docs/PERFORMANCE.md` with the owner: the target hardware, the target frame rate, and the split by system. Ask the choices as multiple choice (rule 9).
 
 - **`/plan-it`, extra reading:**
 
   > - For work that costs frame time or memory, such as rendering, physics, or simulation, read `docs/PERFORMANCE.md` for the budget it must fit.
+  > - For work on what the world looks like, read the matching sections and the hard rules in `docs/ART_BIBLE.md`. For UI work, the same in `docs/UI_GUIDE.md`. If the work needs a value still marked OPEN, add an open question asking the owner to set it.
   > - **Lore needed:** read the "When lore is needed" table in `docs/LORE_BIBLE.md`. If it lists this sub-step and the entry is still `TODO-LORE`, add an open question asking the owner for it, with keeping the placeholder for now as one option. Never suggest names or story text as options (rule 7); research-backed facts are fine.
 
 - **`/qa-docreview`, extra QA:**
 
   > - At a phase gate, measure the phase's worst case against `docs/PERFORMANCE.md` ("How to measure"), and add a row to its results log.
+  > - When the focus includes visuals or UI, check screenshots of the changed views against the hard rules in `docs/ART_BIBLE.md` and `docs/UI_GUIDE.md`, and against any golden screenshots the project keeps.
 
 ## 3. Change the tracker
 
 In `docs/ROADMAP_STATUS.md`, add to the pre-production checklist:
 
+- `- [ ] Game design checklist worked through: every topic in docs/preprod/GAME_DESIGN_CHECKLIST.md ticked or marked N/A`
+- `- [ ] Art direction and UI basics set in docs/ART_BIBLE.md and docs/UI_GUIDE.md`
 - `- [ ] Target hardware and frame-time budget set in docs/PERFORMANCE.md`
 - `- [ ] "When lore is needed" table filled in, in docs/LORE_BIBLE.md`
 
@@ -76,7 +90,7 @@ In `docs/ROADMAP_STATUS.md`, add to the pre-production checklist:
 In `.claude/kit-settings.psd1`, add these lines inside the `@{ }`, or uncomment the matching examples there. If another add-on already set one of them, add to its list instead:
 
 ```
-ExtraRequiredDocs    = @('docs/LORE_BIBLE.md', 'docs/PERFORMANCE.md')
+ExtraRequiredDocs    = @('docs/LORE_BIBLE.md', 'docs/ART_BIBLE.md', 'docs/UI_GUIDE.md', 'docs/PERFORMANCE.md')
 PlaceholderKinds     = @('TODO-LORE', 'TODO-TEXT')
 ExtraPlaceholderSkip = @('docs/LORE_BIBLE.md')
 ExtraAssetExtensions = @('.scn', '.res', '.material', '.anim', '.mesh', '.lmbake')

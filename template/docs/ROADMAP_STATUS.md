@@ -19,6 +19,7 @@ Progress against the roadmap in [DESIGN.md](DESIGN.md). Tick a sub-step `[x]` in
 - [ ] Prototypes answered the riskiest questions (or none were needed)
 - [ ] Technical principles written, here and in `CLAUDE.md`
 - [ ] `CLAUDE.md`'s `TODO-DESIGN:` markers filled in: where things stand, conventions, Checks, Environment
+- [ ] `docs/ARCHITECTURE.md`'s `TODO-DESIGN:` markers filled in: "At a glance", "Big rules", and "Boundaries and layers"
 - [ ] Roadmap written: phases through polish and the v1 release, every step with a "Done when" line, and every phase with a gate
 - [ ] Roadmap copied below as checkboxes
 - [ ] {{OWNER}} approves `docs/DESIGN.md` as the source of truth for v1

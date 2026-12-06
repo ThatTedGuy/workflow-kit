@@ -52,9 +52,10 @@ For a project that had code before the kit (`/setup` adds the retrofit item). Th
 - **Write down what exists** in `docs/preprod/NOTES.md`, under "Existing project survey": each system with its files, what it does now, what looks unfinished (TODOs, failing or missing tests, dead code), the stack, how to build and test it, and any license questions (third-party code or assets with no credit).
 - **Draft `DESIGN.md`, marked "(draft)":**
   - Vision and design pillars: only from the owner's own words (the README, notes, an old `CLAUDE.md`). Where they're missing, ask; never invent them.
-  - Core systems: one section per existing system, describing how it works now, with file paths. Mark what's built and what isn't.
+  - Core systems: one section per existing system, describing what it does now. Mark what's built and what isn't. File paths go in `docs/ARCHITECTURE.md`, not here.
   - v1 scope: what's built, plus what the owner says v1 still needs. "Not in v1": anything the owner rules out.
   - Technical principles and code conventions: the ones the code already follows, for the owner to confirm. Copy them to `CLAUDE.md` once approved, with the Checks commands and environment.
+- **Fill in `docs/ARCHITECTURE.md`** from the survey: "At a glance", the repo map, a systems index row and card for each system (status Working, Fragile, or Rework), and the boundaries the code keeps now.
 - **Draft the roadmap** for the remaining work only. A good first phase makes the existing code safe to change: tests around the core systems, the license check passing with `-All` (credits for existing assets and packages), and fixes for doc drift. Built work isn't re-planned.
 - **Tick what the survey settled** on the checklist only with the owner's OK, such as "Stack or engine chosen" when the stack is already fixed. Log each in `docs/DECISIONS.md`.
 - Ask the owner, as multiple choice where possible (rule 9): which unfinished parts are in v1, which are dropped, and the pillars if they're missing.

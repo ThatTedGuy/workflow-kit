@@ -32,7 +32,31 @@ Check each point, and note what you find:
   - `docs/DESIGN.md` was not edited, unless the owner asked for it.
 - Anything listed for `/review-fix-commit` under "Project additions to the commands" in CLAUDE.md.
 
-## 3. License check (blocking)
+## 3. Clean-code review
+
+Messy code that no review catches can sink a project, so this step looks past the diff. It uses the standards and limits under "Code conventions" in CLAUDE.md. Review the code as if someone else wrote it.
+
+- **Read every touched file whole,** not just the diff: slow growth doesn't show in a diff. This is reading the review needs (RULES.md, "Token use").
+- **Stacked fixes:** when the work fixes something, read the fix log entries for the same area in `docs/ARCHITECTURE.md` and `git log` for the touched files.
+  - If the change undoes, fights, or redoes an earlier fix, replace that fix instead of adding on top, and remove what it leaves unused.
+  - If the same problem has now been fixed twice and come back, stop. Tell the owner, and propose a different approach instead of committing another patch.
+- **Leftovers:** dead code, commented-out code, debug output, workarounds that are no longer needed, and stale comments.
+- **Duplication:** repeated logic, or two ways of doing the same thing.
+- **Readability:**
+  - Names that no longer match what the code does, or a field reused to mean something else.
+  - Methods over the limit that do several jobs.
+  - Lines over the limit, or several statements on one line, that hide logic.
+  - Tuning numbers loose in the code, and files that don't open with a line on what they hold.
+- **Structure:** a touched file over the size limit, or one that mixes several systems, with a split proposal. Code that crosses the boundaries in `docs/ARCHITECTURE.md`.
+
+Flag only what would break, mislead, or slow down a reader, not formatting taste. "Clean" is a valid result. Give a verdict, then rank the findings critical, worth fixing, or minor, and record them under "Clean code" in "Review notes".
+
+- **In the new work:** fix critical and worth-fixing findings in step 5, like any other finding.
+- **In older code in the touched files:** keep it out of this commit. Fix critical and worth-fixing items in a separate cleanup commit after it (step 7).
+- **Needs the owner's OK:** a cleanup that changes behavior, and any file split. If the owner says not now, log it in the tech debt table in `docs/ARCHITECTURE.md`.
+- **Minor findings** stay in "Review notes" only.
+
+## 4. License check (blocking)
 
 Run the License check from the "Checks" table in CLAUDE.md. If it says `none`, compare every new package and file in the diff with `CREDITS.md` by hand.
 
@@ -49,35 +73,37 @@ Run the License check from the "Checks" table in CLAUDE.md. If it says `none`, c
   - Allowed without asking: CC0, public domain, CC-BY, MIT, BSD, Apache-2.0, and zlib.
   - Anything else, including GPL, LGPL, CC-BY-SA, NonCommercial, NoDerivatives, or an unclear license: stop and ask the owner.
 
-## 4. Fix
+## 5. Fix
 
-- Fix what the review found, then run the tests and the license check again.
+- Fix what the review and the clean-code review found in the new work, then run the tests and the license check again.
 - If a fix would change the plan's scope, or needs the owner's call, stop and ask instead of committing.
 
-## 5. Update the docs (same commit as the work)
+## 6. Update the docs (same commit as the work)
 
 - **`docs/ROADMAP_STATUS.md`:**
   - Tick each finished sub-step `[x]`, and update the "Next sub-step" line. Any note on it is one or two lines that name the plan, not a retelling of it (RULES.md rule 5).
-  - Each fact goes in its one home (RULES.md, "Each fact in one home"): the review's decisions in `DECISIONS.md`, a system's changes in its reference doc, and what each check showed in the plan's "Review notes". Leave older notes as they are.
+  - Each fact goes in its one home (RULES.md, "Each fact in one home"): the review's decisions in `DECISIONS.md`, how systems are built and connected in `docs/ARCHITECTURE.md` (with a fix log entry for each round of fixes), a system's changes in its reference doc, and what each check showed in the plan's "Review notes". Leave older notes as they are.
   - Tick a step's "Done when" line only once it is true. If the owner has to verify it, leave it open, add a dated note, and say so.
 - **`docs/DECISIONS.md`:** add an entry for each decision made (date, decision, reason, rejected options, who decided). Read only the last few entries, then add yours at the bottom.
 - **The plan or QA report:** fill in "Review notes" and set its status to `Done`.
 - **Doc check:** run the Doc check from the "Checks" table in CLAUDE.md and fix any problems it lists. If it says `none`, check by hand that `ROADMAP_STATUS.md` matches the roadmap in `DESIGN.md` and that "Next sub-step" points at the first open one.
 
-## 6. Commit
+## 7. Commit
 
 - Stage the work and its doc updates together.
 - Commit message:
   - Subject: `<sub-step id>: <what changed>`. For QA fixes, use `QA <report date>: <what changed>`.
   - Body: a few plain-language lines.
+- **Cleanup commit,** when step 3 found critical or worth-fixing items in older code: fix them after the work's commit, run the tests again, and commit them on their own with the subject `Cleanup <sub-step id or QA date>: <what changed>`. Leave out anything still waiting for the owner's OK.
 - Never push unless the owner asks.
 
-## 7. Tell the owner
+## 8. Tell the owner
 
 In plain language:
 
 - What was committed.
 - What the review fixed.
+- The clean-code verdict, one line per finding, what the cleanup commit changed, and anything waiting for the owner's OK.
 - The test results, and the license check result.
 - Exactly how to test it, as a short numbered checklist (RULES.md rule 8): for a plan, its "How the owner tests it" steps, matching what was built; for QA fixes, steps written from "Fixes made". If it uses a terminal, start with the `cd` into the repo folder.
 - Which sub-step is next.

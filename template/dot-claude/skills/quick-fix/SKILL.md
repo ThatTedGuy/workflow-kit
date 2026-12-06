@@ -21,7 +21,7 @@ A quick fix is one of:
 
 And all of these hold:
 
-- **At most 3 files changed**, counting tests and docs.
+- **At most 3 files changed**, counting tests and docs, but not the fix log entry in `docs/ARCHITECTURE.md`.
 - **No new files.**
 - No new feature or behavior, no design change, no new dependency or asset, and no decision only the owner can make.
 - When rule 7 is on, creative content stays the owner's: fixing a typo in their text is fine; writing new text isn't.
@@ -31,6 +31,9 @@ If the input is blank, ask what to fix. If the request fails a limit, say which 
 ## 2. Fix
 
 - Read only the code or text the fix needs (RULES.md, "Token use").
+- **Check for stacked fixes first** ("No piled fixes" in CLAUDE.md): read the fix log entries for the same area in `docs/ARCHITECTURE.md`, if the project has it, and `git log` for the files you'll touch.
+  - If your fix would undo, fight, or redo an earlier one, replace that fix instead of adding on top. If replacing it breaks a limit, stop and suggest `/plan-it` or the Quality track.
+  - If the same problem has been fixed twice before, stop without changing anything. Tell the owner, and suggest finding a different approach through `/qa-docreview`.
 - Make the change. Add or update a test when the fix is to logic and the project has tests.
 - **If the fix grows past the limits while you work** (a fourth file, a new file, a design question), stop. Undo your changes with `git restore` and `git clean` on only the files you touched, tell the owner what you found, and suggest `/plan-it` or the Quality track.
 
@@ -45,6 +48,7 @@ If the input is blank, ask what to fix. If the request fails a limit, say which 
 ## 4. Commit
 
 - If the fix involved a choice, such as which of two values, log it in `docs/DECISIONS.md` (rule 4) in the same commit.
+- Add an entry to the fix log in `docs/ARCHITECTURE.md` (what changed, why, and any earlier fix it replaces) in the same commit, if the project has that doc.
 - Don't touch `docs/ROADMAP_STATUS.md`: quick fixes aren't roadmap work.
 - Commit message subject: `Quick fix: <what changed>`, then a line or two on why.
 - Never push unless the owner asks.
