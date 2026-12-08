@@ -39,6 +39,7 @@ Input: $ARGUMENTS
 
 - Run the Tests and Build checks from the "Checks" table in CLAUDE.md, including the tests the plan's "Tests" section lists.
 - Run the License check from the same table and fix whatever it reports. If the table says `none`, compare the diff's new packages and files with `CREDITS.md` by hand.
+- Run the Code check from the same table, and fix what it reports in the new work by splitting by job, never by squeezing lines. Problems it lists as older code stay for the review session. If the table has no Code check row, or says `none`, check the new work against the limits by hand.
 - Try the result yourself as far as you can, for example by running it.
 
 ## 4. Record and hand off

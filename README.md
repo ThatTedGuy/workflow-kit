@@ -88,7 +88,7 @@ Every project gets a Git pre-commit hook, `.githooks/pre-commit`, that runs the 
 - **Turn it on** once per clone, in the project: `git config core.hooksPath .githooks`. Install and `/setup` do this when the folder is a Git repo.
 - **Skip it** with `git commit --no-verify`. That's for the owner's use only, such as committing a fix to the hook itself. Claude never skips it.
 - `/review-fix-commit` still runs the license check itself, so a project without the hook is still checked.
-- The hook is project-owned, so a project can add its own checks below the kit's.
+- The hook is project-owned, so a project can add its own checks below the kit's. The Code check isn't in it, since it can be slow on a big project and reads the working tree rather than only what's staged. To run it before every commit anyway, add a line below the kit's that runs `.claude/kit/tools/check-code.ps1` through `run-ps.sh`, the same way.
 
 ## Update
 

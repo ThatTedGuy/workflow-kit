@@ -12,16 +12,19 @@ Versions: **patch** fixes kit-owned files only; **minor** adds features, with an
 ### Kit-owned changes
 
 - **A code standards doc.** `RULES.md` adds `docs/CODE_STANDARDS.md` to the doc map: how code is written, as short rules someone can check. "Each fact in one home" points to it. `/plan-it` searches it, `/code` follows it, `/review-fix-commit` and `/quick-fix` review against it, `/qa-docreview` checks the code and the doc against each other, and `/pre-pro` fills it once the stack is chosen (or drafts it from the code in a retrofit). A project without it keeps using the code conventions in its `CLAUDE.md`.
+- **A code check.** New `.claude/kit/tools/check-code.ps1`, with its parser `code-scan.ps1`, makes the size limits hard: it fails files, functions, and lines over the limits, and blocks of code repeated within a file or across files. It reads C, C++, C#, Java, JavaScript, TypeScript, Go, Rust, Swift, Kotlin, PowerShell, Python, and GDScript, in plain PowerShell. By default it checks the files changed since the last commit, and compares them with the last commit, so problems that were already there and didn't grow don't fail it; `-All` checks everything. Limits and exceptions are settings (below). `/code` runs it and fixes what it finds; `/review-fix-commit` requires it to pass for the new work and starts its clean-code review from its output; `/quick-fix` requires it to pass, and a fix that would need a split is too big for that lane. `RULES.md` lists it under "Checks", and says Claude never adds an exception to the limits alone. A project with no Code check row checks the limits by hand, as before.
 
 ### Added
 
 - `template/docs/CODE_STANDARDS.md`, installed in new projects: hard limits, style guides, naming, patterns used and banned, errors and logging, refactor triggers, and what a finished change includes.
 - The writing rules move out of `CLAUDE.md`: "Code conventions" keeps a pointer to the new doc, "Dependencies", and "No piled fixes". The language, tests, comments, names and numbers, and "Clean code" lines are now in `docs/CODE_STANDARDS.md`.
 - A pre-production checklist line in `docs/ROADMAP_STATUS.md` for the new doc's `TODO-DESIGN:` markers. The `CLAUDE.md` line no longer lists conventions.
+- A "Code check" row in the Checks table in `CLAUDE.md`, and a "Code check" section in `.claude/kit-settings.psd1` with the new settings: `MaxFileLines` (500), `MaxFunctionLines` (60), `MaxLineLength` (160), `MinDuplicateLines` (6), and the lists `CodeExtensions`, `CodeSkip`, and `CodeLimitExceptions`, each with an `Extra` twin. The function limit now applies to every function over 60 lines, not only ones that do several jobs.
 
 ### Manual steps
 
 - Recommended: copy `template/docs/CODE_STANDARDS.md` from the kit to `docs/CODE_STANDARDS.md` (replace `{{PROJECT_NAME}}` and `{{OWNER}}`). Move the writing rules from "Code conventions" in `CLAUDE.md` into it (language, tests, comments, names and numbers, "Clean code"), so no rule is in both, and leave the pointer line from the kit's `template/CLAUDE.template.md` in their place. Then ask Claude there to fill in the rest from the code, the way `/pre-pro retrofit` does, for you to approve.
+- Recommended: add the Code check row to the Checks table in `CLAUDE.md`, from the kit's `template/CLAUDE.template.md`. Until then, sessions check the limits by hand. If the project changed the limits in `CLAUDE.md`, put the numbers in `.claude/kit-settings.psd1` (`MaxFileLines`, `MaxFunctionLines`, `MaxLineLength`). Then run it once with `-All` to see where the code stands: older problems don't block reviews, only new or grown ones.
 
 ## 1.3.0 — 2026-12-06
 

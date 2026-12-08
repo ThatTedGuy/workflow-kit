@@ -1,5 +1,6 @@
-# Settings for the kit's two checks, .claude/kit/tools/check-credits.ps1 and
-# check-docs.ps1. This file belongs to the project: kit updates never change it.
+# Settings for the kit's checks in .claude/kit/tools/: check-credits.ps1,
+# check-docs.ps1, and check-code.ps1. This file belongs to the project: kit
+# updates never change it.
 #
 # Every setting is optional, and one that's left out uses its built-in default.
 # A setting replaces its default. Each list setting also has an Extra twin, such
@@ -9,7 +10,7 @@
 #
 # A setting name the checks don't know stops them, so a typo never passes quietly.
 @{
-    # --- Both checks -------------------------------------------------------------
+    # --- Every check -------------------------------------------------------------
 
     # The name the checks give the owner in their messages.
     # Default: the name on CLAUDE.md's "Owner:" line.
@@ -66,4 +67,37 @@
     # GateWord          = 'Phase'
     # GatePattern       = '\d+'
     # GateOfStepPattern = '^(\d+)\.'
+
+    # --- Code check (check-code.ps1) ------------------------------------------------
+    # docs/CODE_STANDARDS.md says how to meet these limits. Change a number only
+    # with the owner's OK and a docs/DECISIONS.md entry.
+
+    # Longest file, in lines. Default: 500
+    # MaxFileLines = 500
+
+    # Longest function, in lines that aren't blank or only comments. Default: 60
+    # MaxFunctionLines = 60
+
+    # Longest line, in characters. A long link doesn't count. Default: 160
+    # MaxLineLength = 160
+
+    # Matching lines in a row that count as a duplicate, within a file or across
+    # files. Blank lines, comments, braces, and imports don't count. 0 turns the
+    # duplicate search off. Default: 6
+    # MinDuplicateLines = 6
+
+    # File types the code check reads. Default: common code types (the full list
+    # is in check-code.ps1).
+    # ExtraCodeExtensions = @('.vue')
+
+    # Files the code check never reads, as wildcards from the project root.
+    # Default: the kit's own scripts, prototypes/, vendor folders, node_modules,
+    # and generated or minified files (the full list is in check-code.ps1).
+    # ExtraCodeSkip = @('src/generated/*')
+
+    # Exceptions to the limits, each with the owner's OK and a docs/DECISIONS.md
+    # entry saying why. 'path' lets that file past MaxFileLines; 'path: Name' lets
+    # that function past MaxFunctionLines. Wildcards allowed. The check lists every
+    # problem an exception skips. Default: @()
+    # CodeLimitExceptions = @('src/parser/Grammar.cs', 'src/parser/Lexer.cs: NextToken')
 }

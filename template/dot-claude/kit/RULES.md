@@ -98,13 +98,15 @@ The kit's standard docs and files. The project's own docs are under "Project doc
 | `docs/qa/` | QA reports | `/qa-docreview`, `/code`, `/review-fix-commit` |
 | `CREDITS.md` | Every third-party asset, library, dataset, and borrowed piece of code | Claude, before use |
 | `CLAUDE.md` | The project's name, owner, project rules, technical principles, code conventions (how fixes are made, and a pointer to the code standards), checks, and environment | Claude and the owner |
-| `.claude/kit/` | These rules, the kit's `VERSION`, the check scripts (`tools/check-credits.ps1`, `tools/check-docs.ps1`, and the `tools/read-settings.ps1` they share), `/talk`'s guard (`tools/talk-guard.ps1`), and `tools/run-ps.sh`, which runs a kit script with `pwsh` or Windows PowerShell | Kit-owned: replaced by kit updates |
+| `.claude/kit/` | These rules, the kit's `VERSION`, the check scripts (`tools/check-credits.ps1`, `tools/check-docs.ps1`, `tools/check-code.ps1` with its parser `tools/code-scan.ps1`, and the `tools/read-settings.ps1` they share), `/talk`'s guard (`tools/talk-guard.ps1`), and `tools/run-ps.sh`, which runs a kit script with `pwsh` or Windows PowerShell | Kit-owned: replaced by kit updates |
 | `.githooks/pre-commit` | The Git hook that runs the License check before each commit (see "Checks") | The owner, to add project checks below the kit's |
 | `.claude/kit-settings.psd1` | The project's settings for the checks, such as extra asset types, required docs, placeholder kinds, and roadmap IDs. Any setting it lacks uses the script's default | Claude and the owner. Never edit the check scripts for this |
 | `.claude/skills/` | The kit's session commands, listed above | Kit-owned: replaced by kit updates. Skills the project adds itself are project-owned |
 
 ## Checks
 
-The session commands run the checks in the "Checks" table in `CLAUDE.md`. A check that says `none` doesn't exist yet, so Claude does that check by hand instead.
+The session commands run the checks in the "Checks" table in `CLAUDE.md`. A check that says `none`, or has no row, doesn't exist yet, so Claude does that check by hand instead.
+
+The Code check enforces the hard limits in `docs/CODE_STANDARDS.md`: file, function, and line length, and blocks of code repeated within a file or across files. By default it checks what changed since the last commit, and problems that were already there and didn't grow don't fail it. `-All` checks everything, and the gate review uses it. **Claude never adds an exception to its limits alone:** each one needs the owner's OK, a line in `CodeLimitExceptions` in `.claude/kit-settings.psd1`, and an entry in `docs/DECISIONS.md`.
 
 A Git pre-commit hook, `.githooks/pre-commit`, also runs the License check on what's staged, and blocks a commit with an uncredited asset or package. It's on when `git config core.hooksPath` says `.githooks`. `/review-fix-commit` still runs the check itself. **Claude never skips the hook** (`--no-verify`): only the owner may, by hand.

@@ -69,6 +69,7 @@ The session commands run these. Write `none` for a check the project doesn't hav
 | Build | TODO-DESIGN: the build command, or none. Say if it runs the tests too. |
 | License check | `pwsh -NoProfile -File .claude/kit/tools/check-credits.ps1` (add `-All` to check every file) |
 | Doc check | `pwsh -NoProfile -File .claude/kit/tools/check-docs.ps1` |
+| Code check | `pwsh -NoProfile -File .claude/kit/tools/check-code.ps1` (add `-All` to check every file) |
 
 The kit's scripts run in PowerShell 7 (`pwsh`).
 

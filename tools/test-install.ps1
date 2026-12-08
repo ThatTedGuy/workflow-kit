@@ -192,6 +192,72 @@ git -C $project add CREDITS.md 2>&1 | Out-Null
 [System.IO.File]::WriteAllBytes((Join-Path $project 'art/other.png'), [byte[]](137, 80, 78, 71))
 $r = Git-Commit 'Add logo'
 Check 'passes with the entry staged, ignoring unstaged files' ($r.Code -eq 0) $r.Output
+
+Write-Output 'Code check'
+# Its own project, so the samples meet no other code. The samples are in tests/code-check/.
+$codeProject = Join-Path $base 'code-project'
+$r = Run-Install @('-Project', $codeProject, '-Answers', $Answers)
+Check 'install for the code check succeeds' ($r.Code -eq 0) $r.Output
+$src = Join-Path $codeProject 'src'
+New-Item -ItemType Directory -Path $src | Out-Null
+Copy-Item -Path (Join-Path $KitRoot 'tests/code-check/sample.*') -Destination $src
+git -C $codeProject init -q 2>&1 | Out-Null
+git -C $codeProject config user.name 'Kit Test'
+git -C $codeProject config user.email 'kit-test@example.invalid'
+function Run-CodeCheck([string]$Settings, [switch]$All) {
+    Set-Content -LiteralPath (Join-Path $codeProject '.claude/kit-settings.psd1') -Value "@{ $Settings }" -Encoding ascii
+    $codeArgs = @('-File', (Join-Path $codeProject '.claude/kit/tools/check-code.ps1'))
+    if ($All) { $codeArgs += '-All' }
+    $out = & $PSExe @PSArgs @codeArgs 2>&1 | Out-String
+    return [pscustomobject]@{ Code = $LASTEXITCODE; Output = $out }
+}
+function Write-Lines([string]$Name, [string[]]$Lines) { Set-Content -LiteralPath (Join-Path $src $Name) -Value $Lines -Encoding ascii }
+
+$r = Run-CodeCheck ''
+Check 'clean code passes' ($r.Code -eq 0 -and $r.Output -match 'PASSED') $r.Output
+$r = Run-CodeCheck 'MaxFunctionLines = 4'
+$names = @([regex]::Matches($r.Output, 'function (\S+) is') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+$expected = @('AMyActor::CountItems', 'Describe', 'Describe', 'first_word', 'Get-Greeting', 'load_items', 'parseItems')
+Check 'finds the long function in each language, and only those' (($names -join ',') -eq ($expected -join ',')) $r.Output
+
+Write-Lines 'long.py' (@(1..520) | ForEach-Object { "value_$_ = $_" })
+Write-Lines 'big.ts' (@('export function bigOne(): number {', '  let total = 0;') + (@(1..65) | ForEach-Object { "  total += $_;" }) + @('  return total;', '}'))
+Write-Lines 'wide.ts' @(('export const wide = "' + ('a' * 150) + '";'))
+$block = @(1..7) | ForEach-Object { "  const a$_ = input * $_;" }
+Write-Lines 'copy-a.ts' (@('export function copyA(input: number): number {') + $block + @('  return a7;', '}'))
+Write-Lines 'copy-b.ts' (@('export function copyB(input: number): number {') + $block + @('  return a1;', '}'))
+$r = Run-CodeCheck ''
+Check 'fails a long file' ($r.Code -eq 1 -and $r.Output -match 'src/long\.py:1\s+file is 520 lines \(limit 500\)') $r.Output
+Check 'fails a long function' ($r.Output -match 'src/big\.ts:1\s+function bigOne is 67 lines \(limit 60\)') $r.Output
+Check 'fails a long line' ($r.Output -match 'src/wide\.ts:1\s+line is 173 characters \(limit 160\)') $r.Output
+Check 'fails a duplicated block' ($r.Output -match 'src/copy-a\.ts:2\s+lines 2-8, 7 lines, repeat src/copy-b\.ts:2') $r.Output
+$r = Run-CodeCheck "CodeLimitExceptions = @('src/long.py', 'src/big.ts: bigOne')"
+$parts = $r.Output -split 'Skipped by CodeLimitExceptions'
+Check 'skips listed exceptions and prints them' ($parts.Count -eq 2 -and $parts[0] -notmatch 'long\.py|bigOne' -and
+    $parts[1] -match 'src/long\.py' -and $parts[1] -match 'function bigOne') $r.Output
+$r = Run-CodeCheck 'MaxFileLine = 10'
+Check 'stops on an unknown setting' ($r.Code -eq 1 -and $r.Output -match 'could not run' -and $r.Output -match 'MaxFileLine') $r.Output
+$r = Run-CodeCheck "MaxFileLines = 'many'"
+Check 'stops on a limit that is not a number' ($r.Code -eq 1 -and $r.Output -match 'MaxFileLines .* whole number') $r.Output
+
+git -C $codeProject add -A 2>&1 | Out-Null
+git -C $codeProject -c commit.gpgsign=false commit -q -m 'Code samples' 2>&1 | Out-Null
+$r = Run-CodeCheck ''
+Check 'changed-files mode passes with nothing changed' ($r.Code -eq 0 -and $r.Output -match 'Checked 0 code files') $r.Output
+$r = Run-CodeCheck '' -All
+Check '-All checks every file' ($r.Code -eq 1 -and $r.Output -match 'file is 520 lines' -and $r.Output -match 'function bigOne') $r.Output
+$bigPath = Join-Path $src 'big.ts'
+(Get-Content -LiteralPath $bigPath) -replace 'total \+= 3;', 'total += 33;' | Set-Content -LiteralPath $bigPath -Encoding ascii
+$r = Run-CodeCheck ''
+Check 'a problem that was already there and did not grow is older code' ($r.Code -eq 0 -and
+    $r.Output -match 'Already in older code[\s\S]*function bigOne is 67') $r.Output
+(Get-Content -LiteralPath $bigPath) -replace 'total \+= 65;', "total += 65;`n  total += 999;" | Set-Content -LiteralPath $bigPath -Encoding ascii
+$r = Run-CodeCheck ''
+Check 'a problem that grew fails' ($r.Code -eq 1 -and $r.Output -match 'Problems in the new work[\s\S]*function bigOne is 68') $r.Output
+git -C $codeProject checkout -q -- src/big.ts 2>&1 | Out-Null
+Copy-Item -LiteralPath (Join-Path $src 'copy-a.ts') -Destination (Join-Path $src 'copy-c.ts')
+$r = Run-CodeCheck ''
+Check 'a new copy of committed code fails' ($r.Code -eq 1 -and $r.Output -match 'src/copy-c\.ts:1\s+lines 1-9, 9 lines, repeat src/copy-a\.ts:1') $r.Output
 $ErrorActionPreference = 'Stop'
 
 if ($WithClaude) {

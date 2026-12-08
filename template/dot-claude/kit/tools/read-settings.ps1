@@ -1,13 +1,14 @@
-# Shared by check-credits.ps1 and check-docs.ps1, which dot-source it. Finds the
+# Shared by check-credits.ps1, check-docs.ps1, and check-code.ps1, which dot-source it. Finds the
 # project root and reads the project's settings from .claude/kit-settings.psd1.
 
-# Every setting either check reads, so a typo in the settings file is caught
+# Every setting any check reads, so a typo in the settings file is caught
 # whichever check runs. Each list setting also has an "Extra" twin, such as
 # ExtraAssetExtensions, that adds to the default instead of replacing it.
 $KitScalarSettings = @('Owner', 'SubStepPattern', 'StepWord', 'StepPattern', 'GateWord',
-    'GatePattern', 'GateOfStepPattern')
+    'GatePattern', 'GateOfStepPattern', 'MaxFileLines', 'MaxFunctionLines', 'MaxLineLength', 'MinDuplicateLines')
 $KitListSettings = @('AssetExtensions', 'JsonPackageFiles', 'BuiltInPackages', 'VendorFolders', 'RequiredDocs',
-    'PlaceholderKinds', 'PlaceholderSkip', 'DesignMarkerSkip', 'TextExtensions')
+    'PlaceholderKinds', 'PlaceholderSkip', 'DesignMarkerSkip', 'TextExtensions', 'CodeExtensions', 'CodeSkip',
+    'CodeLimitExceptions')
 
 # The project root is the first folder above the scripts that holds .claude/kit/.
 # Paths use / so they work on every system.
