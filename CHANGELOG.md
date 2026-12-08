@@ -27,6 +27,8 @@ Versions: **patch** fixes kit-owned files only; **minor** adds features, with an
 - `docs/ARCHITECTURE.md` sections 4 and 5 say that cards are drafted in the plan and land in the doc when the work is committed. The "Planned" status is gone: the doc describes only built code.
 - `template/docs/LESSONS.md`, installed in new projects: the entry format and no lessons yet.
 - `.claude/settings.json` in new projects, project-owned, with two Claude Code settings: `autoMemoryEnabled: false`, since the docs and the lessons file are the reviewed homes for what Claude learns, and `autoCompactWindow: 400000`, which compacts a session before it runs deep into a very long context (on a model with a smaller context window, the window is the limit). `RULES.md` lists it in the doc map. Install keeps a project's own `.claude/settings.json` instead of refusing, and `/setup` merges the two keys into it with the owner's OK.
+- **Unreal add-on** (`addons/unreal/`), for Unreal Engine 5 projects; for a game, pick it with `creative-content` and `game`. It adds Build, Tests, and Asset check commands; a rule that asset work goes through editor Python scripts or the owner's click steps; command additions (asset lists in plans, the Asset check after asset changes, `Build.cs` and `.uplugin` dependencies checked at gates); suggested technical principles, code standards, and architecture for pre-production to confirm (a Game Feature plugin per feature, gameplay logic in C++, content and tuning in Data Assets and Data Tables, Epic's C++ standard, Allar's asset naming); the license check set up for `.uasset` and `.umap`, with an "own work" credit for the project's own content and plugins; and Git LFS and `.gitignore` lines. `/setup` offers it, and recommends it when the folder has a `.uproject` file.
+- **Game add-on:** its `.gitattributes` and README section 4 now mark the Godot lines as an example that Unity and Unreal projects replace.
 
 ### Manual steps
 
@@ -35,6 +37,8 @@ Versions: **patch** fixes kit-owned files only; **minor** adds features, with an
 - Optional: in `docs/ARCHITECTURE.md`, copy the new opening lines of sections 4 and 5 from the kit's template, and remove the "Planned" status. A system still marked Planned belongs in its sub-step's plan, under "Systems".
 - Recommended: copy `template/docs/LESSONS.md` from the kit to `docs/LESSONS.md` (replace `{{PROJECT_NAME}}` and `{{OWNER}}`). If the project has lessons elsewhere, such as notes on a bug that kept coming back, move them in, each with a "Stale when" line.
 - Recommended: add `"autoMemoryEnabled": false` and `"autoCompactWindow": 400000` to `.claude/settings.json` (create it from the kit's `template/dot-claude/settings.json` if the project has none). Anything worth keeping from Claude's automatic memory for this project belongs in `docs/LESSONS.md` or the doc it's about.
+- Optional, for an existing Unreal project: apply the Unreal add-on by asking Claude in the project: "Apply the Unreal add-on, following `addons/unreal/README.md` in the kit." Its suggested defaults go in as `TODO-DESIGN:` proposals for you to confirm; check them against what the code already does before confirming.
+- Optional, for a game project on Unity or Unreal: remove the Godot example lines from `.gitattributes` and `.claude/kit-settings.psd1` if they're still there.
 
 ## 1.3.0 — 2026-12-06
 

@@ -1,6 +1,6 @@
 # Unity add-on
 
-For a Unity project. It teaches the license check Unity's file and package types. For a Unity game, pick the game add-on too.
+For a Unity project. It teaches the license check Unity's file and package types. For a Unity game, pick the game add-on too. Don't pick it with `unreal`.
 
 Pick it when installing (`/setup`, or `-AddOns unity`). `/setup` makes the changes below. By hand, or for a project installed without it, ask Claude in the project: "Apply the Unity add-on, following `addons/unity/README.md` in the kit."
 

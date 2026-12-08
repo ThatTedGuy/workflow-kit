@@ -30,7 +30,10 @@ If `personal/profile.psd1` exists, read it. Its owner, Kit settings and add-ons 
    - **Kind of project:**
      - `creative-content`: the owner writes the names, user-facing text and story, and Claude uses placeholders.
      - `game`: lore, the AI-content rule, a performance budget, Git LFS. Needs `creative-content`.
-     - `unity`: Unity's file and package types for the license check.
+     - `unity`: Unity's file and package types for the license check. Recommend it when the folder has `ProjectSettings/ProjectVersion.txt`.
+     - `unreal`: Unreal Engine 5's checks, suggested defaults, and Git setup. Recommend it when the folder has a `.uproject` file.
+
+     That's four, the most one question holds: the next engine add-on means splitting this into "Kind of project" and "Engine". `unity` and `unreal` don't go together: if both are picked, ask which one.
    - **Tools:**
      - `windows`: run the kit's scripts in Windows PowerShell 5.1. Recommend it on Windows when `pwsh` isn't installed (`Get-Command pwsh`).
      - `obsidian`: set the project up to open in Obsidian too: standard Markdown links, code folders excluded. Recommend it only if the owner uses Obsidian, or the project already has an `.obsidian/` folder.
@@ -58,7 +61,7 @@ If the project has uncommitted changes (`git status`), say so and recommend comm
 
 For each add-on, in the order its "Needs" requires (`creative-content` before `game`), read its `README.md` and make every change it lists in the project: `CLAUDE.md`, `.claude/kit-settings.psd1`, `docs/ROADMAP_STATUS.md`, and any other project-owned file it names. Install already copied its files. Don't edit the project's kit-owned files (`.claude/kit/`, the kit's skills).
 
-An engine add-on's README lists defaults for `docs/CODE_STANDARDS.md`. Fill the doc's matching `TODO-DESIGN:` markers with them and show the owner the result. They stay proposals: the owner approves them in pre-production, and the checklist line stays open until then.
+An engine add-on's README suggests defaults for the technical principles, `docs/CODE_STANDARDS.md`, and `docs/ARCHITECTURE.md`. Put each after its `TODO-DESIGN:` marker and keep the marker, as the README says, then show the owner the code standards. They stay proposals until `/pre-pro` goes through them with the owner.
 
 ## 6. Existing project: the retrofit item
 

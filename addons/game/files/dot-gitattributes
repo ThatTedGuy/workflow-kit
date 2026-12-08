@@ -52,8 +52,9 @@
 *.woff filter=lfs diff=lfs merge=lfs -text
 *.woff2 filter=lfs diff=lfs merge=lfs -text
 
-# Engine binary resources: replace these with your engine's binary types.
-# This example is Godot's (meshes, materials, animations, baked lighting).
+# Engine binary resources. These lines are Godot's (meshes, materials,
+# animations, baked lighting). For Unreal, replace them with the lines in the
+# Unreal add-on's README. For Unity, delete them: its scenes are text.
 *.scn filter=lfs diff=lfs merge=lfs -text
 *.res filter=lfs diff=lfs merge=lfs -text
 *.material filter=lfs diff=lfs merge=lfs -text

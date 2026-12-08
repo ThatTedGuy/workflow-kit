@@ -22,4 +22,12 @@ Every third-party asset, library, dataset, and borrowed piece of code in the kit
 
 ## Entries
 
-None. The kit is original work under its own `LICENSE`, and uses no third-party libraries, assets, or code. It runs on Claude Code, Git, and PowerShell, which each user installs.
+The kit is original work under its own `LICENSE`, apart from the entries below. It runs on Claude Code, Git, and PowerShell, which each user installs.
+
+### GitHub's Unreal Engine .gitignore template
+- Files: `addons/unreal/README.md` (the `.gitignore` lines in section 6)
+- Source: https://github.com/github/gitignore/blob/main/UnrealEngine.gitignore
+- Author: GitHub and contributors
+- License: CC0 1.0
+- Attribution: none required
+- Added: 2026-12-07

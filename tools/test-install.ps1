@@ -148,6 +148,14 @@ Push-Location $withAddons
 $doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
 Pop-Location
 Check 'doc check passes with add-ons' ($LASTEXITCODE -eq 0) $doc
+foreach ($set in @('creative-content,game,unreal', 'unreal')) {
+    $dir = Join-Path $base ('addons-' + ($set -replace ',', '-'))
+    $r = Run-Install @('-Project', $dir, '-Answers', $Answers, '-AddOns', $set)
+    Push-Location $dir
+    $doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
+    Pop-Location
+    Check "install with $set succeeds and its doc check passes" ($r.Code -eq 0 -and $LASTEXITCODE -eq 0) ($r.Output + $doc)
+}
 $noOwner = Join-Path $base 'no-owner.psd1'
 (Get-Content -LiteralPath $Answers) | Where-Object { $_ -notmatch '^\s*OWNER\s*=' } | Set-Content -LiteralPath $noOwner -Encoding ascii
 $fromProfile = Join-Path $base 'from-profile'

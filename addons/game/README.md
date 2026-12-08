@@ -9,7 +9,7 @@ Optional extras for a game project. The core kit is deliberately generic; this a
 - **A performance budget:** target hardware and frame-time limits, checked at every phase gate.
 - **Git LFS** for models, textures, audio, and fonts.
 
-**Needs:** the creative-content add-on (this one changes its rule 7 and placeholder kinds). For a Unity game, add the Unity add-on too.
+**Needs:** the creative-content add-on (this one changes its rule 7 and placeholder kinds). For a Unity game, add the Unity add-on too; for an Unreal game, the Unreal add-on.
 
 Pick it when installing (`/setup`, or `-AddOns creative-content,game`), before pre-production starts. Install copies the files in step 1; `/setup` then makes steps 2 to 4. By hand, or for a project installed without it, ask Claude in the project: "Apply the game add-on, following `addons/game/README.md` in the kit."
 
@@ -26,7 +26,7 @@ It changes only files the project owns: `CLAUDE.md`, `.claude/kit-settings.psd1`
 | `docs/preprod/GAME_DESIGN_CHECKLIST.md` | `docs/preprod/GAME_DESIGN_CHECKLIST.md` |
 | `dot-gitattributes` | `.gitattributes`, replacing the kit's |
 
-Git LFS has to be installed (https://git-lfs.com). Run `git lfs install --local` once in the project after `git init`. Fill in the engine section of `.gitattributes` with your engine's binary file types.
+Git LFS has to be installed (https://git-lfs.com). Run `git lfs install --local` once in the project after `git init`. The engine section at the end of `.gitattributes` holds Godot's binary types as an example. For another engine, replace those lines: the Unreal add-on gives its lines; a Unity project deletes them, since Unity's scenes and prefabs are text.
 
 ## 2. Change `CLAUDE.md`
 
@@ -93,9 +93,13 @@ In `.claude/kit-settings.psd1`, add these lines inside the `@{ }`, or uncomment 
 ExtraRequiredDocs    = @('docs/LORE_BIBLE.md', 'docs/ART_BIBLE.md', 'docs/UI_GUIDE.md', 'docs/PERFORMANCE.md')
 PlaceholderKinds     = @('TODO-LORE', 'TODO-TEXT')
 ExtraPlaceholderSkip = @('docs/LORE_BIBLE.md')
-ExtraAssetExtensions = @('.scn', '.res', '.material', '.anim', '.mesh', '.lmbake')
-ExtraTextExtensions  = @('.gd', '.tscn', '.tres', '.godot', '.gdshader')
 ```
 
 - `ExtraPlaceholderSkip` leaves out `docs/LORE_BIBLE.md` because it lists what's still open rather than using placeholders.
-- `ExtraAssetExtensions` holds the engine's binary file types, the same ones as `.gitattributes`. `ExtraTextExtensions` holds the engine's text file types, so the doc check finds placeholders in them. The lines above are for Godot; use your engine's.
+
+**The engine's file types.** A Unity or Unreal project takes these from its engine add-on and skips the lines below. For Godot, or an engine with no add-on, add the engine's binary types (the same ones as `.gitattributes`) to `ExtraAssetExtensions`, and its text types to `ExtraTextExtensions` so the doc check finds placeholders in them. For Godot:
+
+```
+ExtraAssetExtensions = @('.scn', '.res', '.material', '.anim', '.mesh', '.lmbake')
+ExtraTextExtensions  = @('.gd', '.tscn', '.tres', '.godot', '.gdshader')
+```
