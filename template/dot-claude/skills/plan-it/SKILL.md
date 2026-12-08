@@ -30,7 +30,8 @@ Read only what the plan needs (RULES.md, "Token use"): search for a heading, the
   - "Technical principles".
 - Read the recent entries in `docs/DECISIONS.md`: the last 150 lines or so, plus any entry a search for the sub-step's ID or system finds. Older phases' entries may be in `docs/DECISIONS_PHASE_<n>.md`.
 - In `docs/CODE_STANDARDS.md`, search for the sections the work needs, such as the patterns to use, the banned patterns, and naming. A project without it uses the code conventions in CLAUDE.md.
-- Read the existing code the work will touch, and any tools the project already has, so the plan reuses them.
+- In `docs/ARCHITECTURE.md`, if the project has it, read the systems index (section 4), then the cards (section 5) of the systems the work touches, the big rules (section 2), and the boundaries (section 6).
+- Read the existing code the work will touch, and any tools the project already has, so the plan reuses them. Search the code for anything that already does part of the work, so the plan reuses it instead of adding a second version.
 - Anything listed for `/plan-it` under "Project additions to the commands" in CLAUDE.md.
 
 ## 3. Scope check (required, before anything is written)
@@ -49,7 +50,19 @@ List every piece of work the plan would add, and give each one a verdict:
 - **Post-production:** the scope check uses the current update's "Scope" and "Not in this update" lines under "Updates after v1" in `DESIGN.md`, instead of "v1 scope" and "Not in v1". A parking lot idea not picked for this update is OUT (RULES.md, "Stages").
 - **If anything is OUT or UNLISTED, or the whole request is: stop.** Show the owner the scope table, say plainly what you would leave out and why, and ask how to go on. Never save a plan that includes flagged work.
 
-## 4. Write the plan
+## 4. Systems
+
+Decide where the work lives before any code exists, while moving it is still cheap. This goes under "Systems" in the plan. A project without `docs/ARCHITECTURE.md` skips this step: write "No architecture doc yet" there and leave the Files table's System column empty.
+
+- **Each system the work adds:** draft its card in the format of `docs/ARCHITECTURE.md` section 5, and say where its code goes (folder, module, or plugin).
+- **Each system the work changes:** write the changes to its card.
+- **Rules and boundaries:** check the work against the big rules (section 2) and the boundaries (section 6). If it needs a new boundary or breaks a rule, that's an open question for the owner and a decision to log, never a quiet choice.
+- **Warnings:** if the work belongs to no system, or spreads across many, say so plainly. It often means the work or the systems need another cut.
+- **Every file in the Files table belongs to exactly one system.** Flag a file with none, or two.
+
+This session writes only the plan. The cards reach `docs/ARCHITECTURE.md` when `/review-fix-commit` commits the work.
+
+## 5. Write the plan
 
 Save it to `docs/plans/<sub-step id>-<short-slug>.md`, following [plan-template.md](plan-template.md). Keep it short and in plain language.
 
@@ -59,13 +72,14 @@ Save it to `docs/plans/<sub-step id>-<short-slug>.md`, following [plan-template.
 - **Tests:** say how each build part will be tested: the automated tests to add or run, and the owner's checklist under "How the owner tests it". If the project has no test runner yet (the Tests check in CLAUDE.md is `none` or still `TODO-DESIGN`), never skip this silently: say so in the plan, suggest a runner that fits the stack, and add an open question. Its options are setting the runner up in this sub-step (it then counts as IN, like other small helpers, and needs its `CREDITS.md` entry), or testing by hand for now.
 - **Status:** set it to `Draft`.
 
-## 5. Hand off to the owner
+## 6. Hand off to the owner
 
 Tell the owner, in plain language (RULES.md rule 8, at the "Explanation level"):
 
 - What the plan does.
 - The approach: how it will be built, the main tradeoffs, and the options passed over and why.
 - The scope verdicts.
+- The systems it adds or changes, and any boundary question or warning.
 - Any choices the owner needs to make.
 - How the owner will test the result.
 

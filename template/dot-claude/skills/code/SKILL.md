@@ -24,6 +24,7 @@ Input: $ARGUMENTS
 ## 2. Build only what was approved
 
 - Build the work items marked IN, and nothing else.
+- **Build to the system cards** under "Systems" in the plan: each piece of code goes where its card says. A new file that isn't in the plan's Files table gets a line in "Coding notes" naming its system. Code that would have to cross a boundary its card doesn't allow is added work: stop and ask, as below.
 - **Something the plan missed:**
   - If it is small and clearly part of the same sub-step, build it and record it under "Coding notes".
   - If it is bigger, or belongs outside the sub-step, it is added work. Stop at the next point where the build passes, record what's done and what's left in "Coding notes", and ask the owner (rule 9): finish it now, make the rest a new sub-step, accept it as it is (logged in `docs/DECISIONS.md`), or park it (in `docs/AFTER_V1.md`). Record the answer in "Coding notes". On "finish it now", carry on in this session.

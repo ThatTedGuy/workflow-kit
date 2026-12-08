@@ -19,14 +19,25 @@ Flagged and left out: <the items, or "none">
 
 The steps in plain language. Explain each choice, its main tradeoffs (what it gains, and what it costs or risks), and the options passed over and why.
 
+## Systems
+
+The systems this work adds or changes (`/plan-it` section 4). `/review-fix-commit` moves these into `docs/ARCHITECTURE.md` when the work is committed.
+
+- **New systems:** a full card for each, in the format of `docs/ARCHITECTURE.md` section 5, plus where its code goes (folder, module, or plugin).
+- **Changed systems:** each one's card changes, line by line.
+- **Rules and boundaries:** which big rules (section 2) and boundaries (section 6) the work touches, and that it keeps them. A new boundary or a broken rule is an open question below and a decision to log.
+- **Warnings:** work that fits no system, or spreads across many. Write "None" if there are none.
+
 ## Build parts
 
-One `/code` session builds each part (`/plan-it` section 4). For each part: its letter, what it builds, its files, and how to check it's done (the build passes, plus what the tests or the owner can see). Write "One part" for a small sub-step.
+One `/code` session builds each part (`/plan-it` section 5). For each part: its letter, what it builds, its files, and how to check it's done (the build passes, plus what the tests or the owner can see). Write "One part" for a small sub-step.
 
 ## Files
 
-| File | New or changed | What |
-| --- | --- | --- |
+Every file belongs to exactly one system. Flag a file with no system, or two, under "Warnings" above.
+
+| File | New or changed | System | What |
+| --- | --- | --- | --- |
 
 ## Credits needed
 
@@ -37,7 +48,7 @@ Write "None" if nothing is third-party.
 
 ## Tests
 
-The automated tests to add or run, what each one checks, and the command that runs them (the Tests check in CLAUDE.md). If the project has no test runner yet, say so here, name one that fits the stack, and ask about it under "Open questions for the owner" (`/plan-it` section 4).
+The automated tests to add or run, what each one checks, and the command that runs them (the Tests check in CLAUDE.md). If the project has no test runner yet, say so here, name one that fits the stack, and ask about it under "Open questions for the owner" (`/plan-it` section 5).
 
 ## How the owner tests it
 

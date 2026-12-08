@@ -50,7 +50,7 @@ One row per top folder. Rows are added as folders are created.
 
 ## 4. Systems index
 
-One row per system. Rows are added when a system is first built, and updated as it changes.
+One row per built system. A system is planned in its sub-step's plan, under "Systems": `/plan-it` drafts its card there, and `/review-fix-commit` adds the row and card here in the same commit as the code, matched to what was built. Rows are updated as systems change.
 
 | System | Folder or main files | Job (one line) | Depends on | Status | Card |
 | --- | --- | --- | --- | --- | --- |
@@ -59,14 +59,13 @@ Status words:
 
 | Status | Meaning |
 | --- | --- |
-| Planned | In a plan, not built yet |
 | Working | Built, tested, and stable |
 | Fragile | Works, but breaks easily or has no tests |
 | Rework | Needs rebuilding; see section 12 |
 
 ## 5. System cards
 
-One card per system, added when the system is first built. Keep each card to one screen. If a system needs more, give it its own doc and link it from the card.
+One card per built system. Each card is drafted in the plan that first builds the system, approved with it, and lands here when that work is committed. This doc always describes the code as it is. Keep each card to one screen. If a system needs more, give it its own doc and link it from the card.
 
 Copy this card for each system:
 
