@@ -19,6 +19,8 @@ Flagged and left out: <the items, or "none">
 
 The steps in plain language. Explain each choice, its main tradeoffs (what it gains, and what it costs or risks), and the options passed over and why.
 
+Lessons that apply (from `docs/LESSONS.md`), each with how this plan follows it, or "None".
+
 ## Systems
 
 The systems this work adds or changes (`/plan-it` section 4). `/review-fix-commit` moves these into `docs/ARCHITECTURE.md` when the work is committed.

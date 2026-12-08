@@ -71,6 +71,8 @@ Save it to `docs/qa/<YYYY-MM-DD>-<focus-slug>.md`, following [report-template.md
 - A severity.
 - An owner: Claude or the owner.
 
+**Lessons.** This session changes no docs, so it proposes lessons in the report instead, under "Lessons", in the entry format of `docs/LESSONS.md`: one for each problem likely to come back, such as one fixed twice or found again by this review. The `/review-fix-commit` session that commits the report's fixes adds them. A project without `docs/LESSONS.md` skips this.
+
 ## 6. Hand off
 
 Tell the owner, in plain language:

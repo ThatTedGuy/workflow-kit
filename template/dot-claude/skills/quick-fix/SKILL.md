@@ -30,7 +30,7 @@ If the input is blank, ask what to fix. If the request fails a limit, say which 
 
 ## 2. Fix
 
-- Read only the code or text the fix needs (RULES.md, "Token use").
+- Read only the code or text the fix needs (RULES.md, "Token use"). If the project has `docs/LESSONS.md`, search its "Applies to" lines for the area you'll touch, and follow any lesson that applies.
 - **Check for stacked fixes first** ("No piled fixes" in CLAUDE.md): read the fix log entries for the same area in `docs/ARCHITECTURE.md`, if the project has it, and `git log` for the files you'll touch.
   - If your fix would undo, fight, or redo an earlier one, replace that fix instead of adding on top. If replacing it breaks a limit, stop and suggest `/plan-it` or the Quality track.
   - If the same problem has been fixed twice before, stop without changing anything. Tell the owner, and suggest finding a different approach through `/qa-docreview`.

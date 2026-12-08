@@ -25,6 +25,10 @@ Two or three plain sentences on overall health, and anything blocking.
 - Severity: blocker, major, or minor.
 - Owner: Claude or the owner.
 
+## Lessons
+
+Proposed lessons, in the entry format of `docs/LESSONS.md`, for `/review-fix-commit` to add. At a gate, also the lessons to drop or promote into a standing rule, each with the reason. Write "None" if there are none.
+
 ## Phase gate
 
 Only for gate reviews.

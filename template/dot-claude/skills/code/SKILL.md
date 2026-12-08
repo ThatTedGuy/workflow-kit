@@ -19,7 +19,7 @@ Input: $ARGUMENTS
 
 **One part per session.** If the plan has "Build parts", build only the first part not yet marked done in "Coding notes", and name it when you start ("Part B of 3"). A QA report with many findings works the same way: fix a batch of about 40 tool calls' worth, most severe first. When a session picks up a build an earlier one left unfinished, say what's already done.
 
-**Read only what the work needs** (RULES.md, "Token use"). Read the plan, then the code the part touches. Don't read whole design docs; search them for the section you need.
+**Read only what the work needs** (RULES.md, "Token use"). Read the plan, the lessons its Approach names (in `docs/LESSONS.md`), then the code the part touches. Don't read whole design docs; search them for the section you need.
 
 ## 2. Build only what was approved
 

@@ -21,7 +21,7 @@ The workflow kit's rules, the same in every project. `CLAUDE.md` imports this fi
 Also:
 
 - **Never edit `docs/DESIGN.md` unless the owner asks.** If it looks wrong or out of date, list that as a note for the owner.
-- **Each fact in one home.** A decision goes in `docs/DECISIONS.md`, how a system is built in `docs/ARCHITECTURE.md` and how it works in its reference doc, how code is written in `docs/CODE_STANDARDS.md` (under "Project docs" in `CLAUDE.md`), and what's done and left in the plan's or report's notes. Other docs point to that home instead of repeating the fact. Older notes stay as they are: nothing already written is cut to fit this.
+- **Each fact in one home.** A decision goes in `docs/DECISIONS.md`, how a system is built in `docs/ARCHITECTURE.md` and how it works in its reference doc, how code is written in `docs/CODE_STANDARDS.md`, a warning learned from a mistake in `docs/LESSONS.md` (under "Project docs" in `CLAUDE.md`), and what's done and left in the plan's or report's notes. Other docs point to that home instead of repeating the fact. Older notes stay as they are: nothing already written is cut to fit this.
 - Every feature must serve at least one design pillar. A feature that serves none goes to the parking lot.
 - Never push to a remote unless the owner asks.
 
@@ -51,7 +51,7 @@ Only the owner moves the project on. Pre-production ends when its checklist in `
 
 The owner's usage limit sets the project's pace, so sessions spend tokens carefully. Each turn re-sends the whole conversation, so what's read stays in the cost until the session ends. Never trade away quality or tests to save tokens. How strictly these apply is the "Token use" value in Kit settings.
 
-- **Read only what's needed.** Search for a heading or name first, then read that range. Don't read whole long docs (`docs/DESIGN.md`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, and the "Long docs" listed in `CLAUDE.md`) or print several whole files in one command. Don't re-read a file that's already in the conversation and unchanged.
+- **Read only what's needed.** Search for a heading or name first, then read that range. Don't read whole long docs (`docs/DESIGN.md`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/LESSONS.md`, and the "Long docs" listed in `CLAUDE.md`) or print several whole files in one command. Don't re-read a file that's already in the conversation and unchanged.
 - **Keep sessions short.** `/plan-it` splits big sub-steps into build parts, and `/code` builds one part per session. A part that runs long carries on to its end instead of handing off mid-part, so the owner isn't left waiting on a question. Start a new chat for an unrelated topic.
 - **Keep long docs easy to search.** Give a long reference doc a contents table at the top. When `docs/DECISIONS.md` grows long, move a finished phase's entries, unchanged, to `docs/DECISIONS_PHASE_<n>.md`, and add it to "Project docs" in `CLAUDE.md`.
 
@@ -88,6 +88,7 @@ The kit's standard docs and files. The project's own docs are under "Project doc
 | `docs/DESIGN.md` | Design doc and v1 roadmap; the single source of truth | The owner (Claude only when asked) |
 | `docs/ARCHITECTURE.md` | How the code is built now: the repo map, each system and what it may talk to, data flow, tech debt, and the fix log | Claude, in the same commit as any change that adds, removes, renames, or reconnects a system, and with each round of fixes. A project without one skips this until the owner adds it |
 | `docs/CODE_STANDARDS.md` | How code is written: hard limits, style guides, naming, patterns used and banned, errors and logging, refactor triggers, and what a finished change includes | Claude drafts; the owner approves every rule and any change to one. A project without one uses the code conventions in `CLAUDE.md` |
+| `docs/LESSONS.md` | Lessons learned the hard way that should change future plans and code, each with a "Stale when" line | `/review-fix-commit` adds them; `/qa-docreview` proposes them and, at gates, which to drop or promote into a standing rule. The owner can change or delete any. A project without one skips this |
 | `docs/ROADMAP_STATUS.md` | Progress tracker | Claude ticks finished sub-steps |
 | `docs/DECISIONS.md` | Decision log, add-only | Claude and the owner |
 | `docs/AFTER_V1.md` | Parking lot for new ideas | Claude adds rows; the owner moves ideas into versions |
