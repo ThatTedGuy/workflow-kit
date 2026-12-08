@@ -29,6 +29,7 @@ Read only what the plan needs (RULES.md, "Token use"): search for a heading, the
   - The matching "Core systems design" section.
   - "Technical principles".
 - Read the recent entries in `docs/DECISIONS.md`: the last 150 lines or so, plus any entry a search for the sub-step's ID or system finds. Older phases' entries may be in `docs/DECISIONS_PHASE_<n>.md`.
+- In `docs/CODE_STANDARDS.md`, search for the sections the work needs, such as the patterns to use, the banned patterns, and naming. A project without it uses the code conventions in CLAUDE.md.
 - Read the existing code the work will touch, and any tools the project already has, so the plan reuses them.
 - Anything listed for `/plan-it` under "Project additions to the commands" in CLAUDE.md.
 

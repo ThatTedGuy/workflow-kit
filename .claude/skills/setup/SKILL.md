@@ -56,6 +56,8 @@ If the project has uncommitted changes (`git status`), say so and recommend comm
 
 For each add-on, in the order its "Needs" requires (`creative-content` before `game`), read its `README.md` and make every change it lists in the project: `CLAUDE.md`, `.claude/kit-settings.psd1`, `docs/ROADMAP_STATUS.md`, and any other project-owned file it names. Install already copied its files. Don't edit the project's kit-owned files (`.claude/kit/`, the kit's skills).
 
+An engine add-on's README lists defaults for `docs/CODE_STANDARDS.md`. Fill the doc's matching `TODO-DESIGN:` markers with them and show the owner the result. They stay proposals: the owner approves them in pre-production, and the checklist line stays open until then.
+
 ## 6. Existing project: the retrofit item
 
 Add this as the first item of the pre-production checklist in the project's `docs/ROADMAP_STATUS.md`:

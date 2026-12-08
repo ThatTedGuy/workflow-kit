@@ -29,7 +29,7 @@ Every problem and note goes in the report.
 For everything built so far, or for the focus area, compare the code with `docs/DESIGN.md`. List every mismatch:
 
 - **Core systems design:** check that each built system behaves as its spec says.
-- **Technical principles:** search for code that breaks any principle or code convention in CLAUDE.md, and for borrowed code with no credit.
+- **Technical principles and standards:** search for code that breaks any principle or code convention in CLAUDE.md, or a rule in `docs/CODE_STANDARDS.md` (if the project has it), and for borrowed code with no credit. Check too that the doc still matches the code: a pattern it names whose example no longer exists, or a pattern the code uses everywhere that it doesn't name.
 - **v1 scope:** any built feature that is in "Not in v1", or nowhere in `DESIGN.md`.
 - **`ROADMAP_STATUS.md`:** every ticked sub-step exists and works.
 - **Other docs:**

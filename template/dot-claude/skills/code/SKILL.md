@@ -29,7 +29,7 @@ Input: $ARGUMENTS
   - If it is bigger, or belongs outside the sub-step, it is added work. Stop at the next point where the build passes, record what's done and what's left in "Coding notes", and ask the owner (rule 9): finish it now, make the rest a new sub-step, accept it as it is (logged in `docs/DECISIONS.md`), or park it (in `docs/AFTER_V1.md`). Record the answer in "Coding notes". On "finish it now", carry on in this session.
   - If it is a new idea, it becomes a row in `docs/AFTER_V1.md`, not code.
 - **Credits first:** before adding any third-party asset, library, dataset, or borrowed code, add its `CREDITS.md` entry (rule 6).
-- **Conventions:** follow the technical principles and code conventions in CLAUDE.md. When rule 7 is on, use placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, for the content it names.
+- **Standards:** follow the technical principles in CLAUDE.md and `docs/CODE_STANDARDS.md`; read it whole, it's short. A project without it follows the code conventions in CLAUDE.md. When rule 7 is on, use placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, for the content it names.
 - Anything listed for `/code` under "Project additions to the commands" in CLAUDE.md.
 - **Docs you must not touch here:**
   - Do not edit `docs/DESIGN.md`.

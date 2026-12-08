@@ -37,18 +37,14 @@ From `DESIGN.md`. Every change has to respect them, and `/review-fix-commit` and
 
 ## Code conventions
 
-- TODO-DESIGN: language, style guide, naming, formatting, line endings.
+- **How code is written:** `docs/CODE_STANDARDS.md`: hard limits, style guides, naming, patterns, and what a finished change includes. Every session that writes or reviews code follows it.
 - **Folder layout:** the repo map in `docs/ARCHITECTURE.md`.
-- **Tests:** TODO-DESIGN: framework, where tests live, how test files are named.
-- **Comments:** short and plain, and they explain why, not what. Each file opens with a line on what it holds.
-- **Names and numbers:** names say what a thing is, and a name that stops matching what the code does gets changed. Tuning numbers live in settings or named constants, not loose in the code.
 - **Dependencies:** add the `CREDITS.md` entry before adding any package or asset.
 - **No piled fixes.** Find the cause before changing anything, and never add a tweak that only hides the effect. Before a fix, check the fix log in `docs/ARCHITECTURE.md` and the Git history for earlier fixes in the same area. If the new fix would undo, fight, or redo one, replace that fix and remove what it leaves unused. When a setting is the cause, change the setting before adding code. Each round of fixes is one commit with a fix log entry. If one problem has been fixed twice and comes back, stop patching and bring the owner a different approach before building it.
-- **Clean code.** No dead code, leftover workarounds or debug output, stale comments, duplicated logic, or two ways of doing the same thing. Limits: files **500 lines**, methods **60 lines** that do several jobs, and lines **160 characters**. These are this project's settings: change them here. `/review-fix-commit` checks all of this in its clean-code review.
 
 ## Project docs
 
-**Long docs** (see "Token use" in `RULES.md`: search them, don't read them whole): none yet beyond `docs/DESIGN.md`, `docs/DECISIONS.md`, and `docs/ARCHITECTURE.md`.
+**Long docs** (see "Token use" in `RULES.md`: search them, don't read them whole): none yet beyond the ones `RULES.md` lists.
 
 The project's own docs, beyond the kit's doc map in `RULES.md`:
 

@@ -25,7 +25,7 @@ Check each point, and note what you find:
 
 - **Plan match:** the diff does what the plan or report says, and nothing more. Remove anything that is OUT or UNLISTED for v1 instead of committing it. Parked ideas go to `docs/AFTER_V1.md`.
 - **Correctness:** bugs, edge cases, error handling, and crashes.
-- **Principles:** every technical principle and code convention in CLAUDE.md holds. When rule 7 is on, the content it names uses placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, and none was invented.
+- **Principles and standards:** every technical principle and code convention in CLAUDE.md holds, and so does every rule in `docs/CODE_STANDARDS.md`, including its "A finished change includes" list. When rule 7 is on, the content it names uses placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, and none was invented.
 - **Tests and build:** run the Tests and Build checks from the "Checks" table in CLAUDE.md. They must pass. New logic has tests, and for a plan, the tests its "Tests" section lists exist and ran. Record each check's result, such as how many tests passed, in "Review notes". If the project has no test runner yet, say so there.
 - **Docs:**
   - Any tool that was added or changed is documented.
@@ -34,7 +34,7 @@ Check each point, and note what you find:
 
 ## 3. Clean-code review
 
-Messy code that no review catches can sink a project, so this step looks past the diff. It uses the standards and limits under "Code conventions" in CLAUDE.md. Review the code as if someone else wrote it.
+Messy code that no review catches can sink a project, so this step looks past the diff. It uses `docs/CODE_STANDARDS.md`, or in a project without it, the standards and limits under "Code conventions" in CLAUDE.md. Review the code as if someone else wrote it.
 
 - **Read every touched file whole,** not just the diff: slow growth doesn't show in a diff. This is reading the review needs (RULES.md, "Token use").
 - **Stacked fixes:** when the work fixes something, read the fix log entries for the same area in `docs/ARCHITECTURE.md` and `git log` for the touched files.

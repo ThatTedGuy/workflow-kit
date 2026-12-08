@@ -21,7 +21,7 @@ The workflow kit's rules, the same in every project. `CLAUDE.md` imports this fi
 Also:
 
 - **Never edit `docs/DESIGN.md` unless the owner asks.** If it looks wrong or out of date, list that as a note for the owner.
-- **Each fact in one home.** A decision goes in `docs/DECISIONS.md`, how a system is built in `docs/ARCHITECTURE.md` and how it works in its reference doc (under "Project docs" in `CLAUDE.md`), and what's done and left in the plan's or report's notes. Other docs point to that home instead of repeating the fact. Older notes stay as they are: nothing already written is cut to fit this.
+- **Each fact in one home.** A decision goes in `docs/DECISIONS.md`, how a system is built in `docs/ARCHITECTURE.md` and how it works in its reference doc, how code is written in `docs/CODE_STANDARDS.md` (under "Project docs" in `CLAUDE.md`), and what's done and left in the plan's or report's notes. Other docs point to that home instead of repeating the fact. Older notes stay as they are: nothing already written is cut to fit this.
 - Every feature must serve at least one design pillar. A feature that serves none goes to the parking lot.
 - Never push to a remote unless the owner asks.
 
@@ -77,7 +77,7 @@ The plan command is `/plan-it` so that Claude Code's built-in `/plan` (plan mode
 
 Each command also follows its list under "Project additions to the commands" in `CLAUDE.md`.
 
-**Technical principles and code conventions** are in `CLAUDE.md`. Every change has to respect them, and `/review-fix-commit` and `/qa-docreview` check them.
+**Technical principles and code conventions** are in `CLAUDE.md`, and the code standards in `docs/CODE_STANDARDS.md`. Every change has to respect them, and `/review-fix-commit` and `/qa-docreview` check them. A project without `docs/CODE_STANDARDS.md` uses the code conventions in its `CLAUDE.md` instead.
 
 ## Doc map
 
@@ -87,6 +87,7 @@ The kit's standard docs and files. The project's own docs are under "Project doc
 | --- | --- | --- |
 | `docs/DESIGN.md` | Design doc and v1 roadmap; the single source of truth | The owner (Claude only when asked) |
 | `docs/ARCHITECTURE.md` | How the code is built now: the repo map, each system and what it may talk to, data flow, tech debt, and the fix log | Claude, in the same commit as any change that adds, removes, renames, or reconnects a system, and with each round of fixes. A project without one skips this until the owner adds it |
+| `docs/CODE_STANDARDS.md` | How code is written: hard limits, style guides, naming, patterns used and banned, errors and logging, refactor triggers, and what a finished change includes | Claude drafts; the owner approves every rule and any change to one. A project without one uses the code conventions in `CLAUDE.md` |
 | `docs/ROADMAP_STATUS.md` | Progress tracker | Claude ticks finished sub-steps |
 | `docs/DECISIONS.md` | Decision log, add-only | Claude and the owner |
 | `docs/AFTER_V1.md` | Parking lot for new ideas | Claude adds rows; the owner moves ideas into versions |
@@ -96,7 +97,7 @@ The kit's standard docs and files. The project's own docs are under "Project doc
 | `docs/plans/` | One plan per sub-step | `/plan-it`, `/code`, `/review-fix-commit` |
 | `docs/qa/` | QA reports | `/qa-docreview`, `/code`, `/review-fix-commit` |
 | `CREDITS.md` | Every third-party asset, library, dataset, and borrowed piece of code | Claude, before use |
-| `CLAUDE.md` | The project's name, owner, project rules, principles, conventions, checks, and environment | Claude and the owner |
+| `CLAUDE.md` | The project's name, owner, project rules, technical principles, code conventions (how fixes are made, and a pointer to the code standards), checks, and environment | Claude and the owner |
 | `.claude/kit/` | These rules, the kit's `VERSION`, the check scripts (`tools/check-credits.ps1`, `tools/check-docs.ps1`, and the `tools/read-settings.ps1` they share), `/talk`'s guard (`tools/talk-guard.ps1`), and `tools/run-ps.sh`, which runs a kit script with `pwsh` or Windows PowerShell | Kit-owned: replaced by kit updates |
 | `.githooks/pre-commit` | The Git hook that runs the License check before each commit (see "Checks") | The owner, to add project checks below the kit's |
 | `.claude/kit-settings.psd1` | The project's settings for the checks, such as extra asset types, required docs, placeholder kinds, and roadmap IDs. Any setting it lacks uses the script's default | Claude and the owner. Never edit the check scripts for this |

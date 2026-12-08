@@ -54,7 +54,8 @@ For a project that had code before the kit (`/setup` adds the retrofit item). Th
   - Vision and design pillars: only from the owner's own words (the README, notes, an old `CLAUDE.md`). Where they're missing, ask; never invent them.
   - Core systems: one section per existing system, describing what it does now. Mark what's built and what isn't. File paths go in `docs/ARCHITECTURE.md`, not here.
   - v1 scope: what's built, plus what the owner says v1 still needs. "Not in v1": anything the owner rules out.
-  - Technical principles and code conventions: the ones the code already follows, for the owner to confirm. Copy them to `CLAUDE.md` once approved, with the Checks commands and environment.
+  - Technical principles: the ones the code already follows, for the owner to confirm. Copy them to `CLAUDE.md` once approved, with the Checks commands and environment.
+- **Draft `docs/CODE_STANDARDS.md`** from the conventions the existing code already follows: its languages and formatter, naming, the patterns it uses (with an example file each), and its error handling. Mark what the code does inconsistently as a question, not a rule. The owner confirms each rule. A project without the doc skips this, and the conventions go in `CLAUDE.md` as before.
 - **Fill in `docs/ARCHITECTURE.md`** from the survey: "At a glance", the repo map, a systems index row and card for each system (status Working, Fragile, or Rework), and the boundaries the code keeps now.
 - **Draft the roadmap** for the remaining work only. A good first phase makes the existing code safe to change: tests around the core systems, the license check passing with `-All` (credits for existing assets and packages), and fixes for doc drift. Built work isn't re-planned.
 - **Tick what the survey settled** on the checklist only with the owner's OK, such as "Stack or engine chosen" when the stack is already fixed. Log each in `docs/DECISIONS.md`.
@@ -65,6 +66,7 @@ For a project that had code before the kit (`/setup` adds the retrofit item). Th
 - For questions such as the stack or engine choice, comparable products, or how something works in the real world.
 - Search, read, and compare. Cite every source with a link.
 - Write the answer under the question in `docs/preprod/QUESTIONS.md`: what was found, the options, and a recommendation with its reasons. Ask the owner to choose (rule 9), and log the choice in `docs/DECISIONS.md`.
+- **Once the stack or engine is chosen,** fill the `TODO-DESIGN:` markers in `docs/CODE_STANDARDS.md` with that stack's usual style guide, formatter, and naming. If `/setup` already filled them from an engine add-on's defaults, go through those instead. Show the owner, who approves each rule. A project without the doc skips this.
 
 ### Prototype: test a risky idea
 

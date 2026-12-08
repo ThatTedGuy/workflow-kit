@@ -7,6 +7,22 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## Unreleased
+
+### Kit-owned changes
+
+- **A code standards doc.** `RULES.md` adds `docs/CODE_STANDARDS.md` to the doc map: how code is written, as short rules someone can check. "Each fact in one home" points to it. `/plan-it` searches it, `/code` follows it, `/review-fix-commit` and `/quick-fix` review against it, `/qa-docreview` checks the code and the doc against each other, and `/pre-pro` fills it once the stack is chosen (or drafts it from the code in a retrofit). A project without it keeps using the code conventions in its `CLAUDE.md`.
+
+### Added
+
+- `template/docs/CODE_STANDARDS.md`, installed in new projects: hard limits, style guides, naming, patterns used and banned, errors and logging, refactor triggers, and what a finished change includes.
+- The writing rules move out of `CLAUDE.md`: "Code conventions" keeps a pointer to the new doc, "Dependencies", and "No piled fixes". The language, tests, comments, names and numbers, and "Clean code" lines are now in `docs/CODE_STANDARDS.md`.
+- A pre-production checklist line in `docs/ROADMAP_STATUS.md` for the new doc's `TODO-DESIGN:` markers. The `CLAUDE.md` line no longer lists conventions.
+
+### Manual steps
+
+- Recommended: copy `template/docs/CODE_STANDARDS.md` from the kit to `docs/CODE_STANDARDS.md` (replace `{{PROJECT_NAME}}` and `{{OWNER}}`). Move the writing rules from "Code conventions" in `CLAUDE.md` into it (language, tests, comments, names and numbers, "Clean code"), so no rule is in both, and leave the pointer line from the kit's `template/CLAUDE.template.md` in their place. Then ask Claude there to fill in the rest from the code, the way `/pre-pro retrofit` does, for you to approve.
+
 ## 1.3.0 — 2026-12-06
 
 ### Kit-owned changes
