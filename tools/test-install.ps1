@@ -67,6 +67,12 @@ Check 'CLAUDE.md has the owner' ($claude -match 'Owner:\*\* Sam\.')
 Check 'Kit settings get their defaults' (($claude -match 'Explanation level:\*\* beginner ') -and ($claude -match 'Token use:\*\* strict ') -and ($claude -match 'Multiple-choice questions:\*\* on '))
 Check 'RULES.md installed' (Test-Path -LiteralPath (Join-Path $project '.claude/kit/RULES.md'))
 Check '.gitattributes installed' (Test-Path -LiteralPath (Join-Path $project '.gitattributes'))
+foreach ($doc in @('docs/CODE_STANDARDS.md', 'docs/LESSONS.md')) { Check "$doc installed" (Test-Path -LiteralPath (Join-Path $project $doc)) }
+Check 'CLAUDE.md points to the code standards' ($claude -match 'docs/CODE_STANDARDS\.md')
+Check 'CLAUDE.md has the Code check row' ($claude -match '(?m)^\| Code check \| `pwsh -NoProfile -File \.claude/kit/tools/check-code\.ps1`')
+$settingsJson = $null
+try { $settingsJson = Get-Content -LiteralPath (Join-Path $project '.claude/settings.json') -Raw | ConvertFrom-Json } catch { }
+Check '.claude/settings.json parses, with both keys' ($settingsJson -and $settingsJson.autoMemoryEnabled -eq $false -and $settingsJson.autoCompactWindow -eq 400000)
 Check 'VERSION written' ((Get-Content -LiteralPath (Join-Path $project '.claude/kit/VERSION') -Raw).Trim() -eq $Version)
 foreach ($s in $Skills) {
     $skill = Join-Path $project ".claude/skills/$s/SKILL.md"
@@ -123,6 +129,13 @@ $r = Run-Install @('-Project', $empty, '-Answers', $Answers, '-AddOns', 'nosuch'
 Check 'refuses an add-on it does not know' ($r.Code -ne 0 -and $r.Output -match 'nosuch' -and -not (Test-Path -LiteralPath $empty)) $r.Output
 $r = Run-Install @('-Project', $empty, '-Answers', $Answers, '-AddOns', 'game')
 Check 'refuses an add-on without the one it needs' ($r.Code -ne 0 -and $r.Output -match 'creative-content' -and -not (Test-Path -LiteralPath $empty)) $r.Output
+$hasSettings = Join-Path $base 'has-settings'
+New-Item -ItemType Directory -Path (Join-Path $hasSettings '.claude') | Out-Null
+Set-Content -LiteralPath (Join-Path $hasSettings '.claude/settings.json') -Value '{ "model": "mine" }' -Encoding ascii
+$r = Run-Install @('-Project', $hasSettings, '-Answers', $Answers)
+$kept = (Get-Content -LiteralPath (Join-Path $hasSettings '.claude/settings.json') -Raw).Trim()
+Check 'keeps a project''s own .claude/settings.json and says what to add' ($r.Code -eq 0 -and $kept -eq '{ "model": "mine" }' -and
+    $r.Output -match 'Kept the project''s own \.claude/settings\.json' -and $r.Output -match 'autoCompactWindow') $r.Output
 
 Write-Output 'Add-ons and profile'
 $withAddons = Join-Path $base 'with-addons'

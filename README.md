@@ -77,7 +77,7 @@ Commands below run from the kit folder.
    pwsh -NoProfile -File tools/install.ps1 -Project <folder> -Answers <answers.psd1>
    ```
 
-   Add `-AddOns creative-content,game` to pick add-ons here instead. `-ProfilePath <file>` reads a different profile, and `-SkipProfile` reads none. Install refuses a folder that already has `CLAUDE.md` or `.claude/kit/`, or any file it would overwrite, and stops before writing if an answer is missing.
+   Add `-AddOns creative-content,game` to pick add-ons here instead. `-ProfilePath <file>` reads a different profile, and `-SkipProfile` reads none. Install refuses a folder that already has `CLAUDE.md` or `.claude/kit/`, or any file it would overwrite, and stops before writing if an answer is missing. The one exception is `.claude/settings.json`: install keeps the project's own and names the two settings to add to it (see `template/dot-claude/settings.json`).
 3. Make each add-on's changes from its `README.md` (install copies only its files), or ask Claude in the project to.
 4. In the project: `git init`, turn on the license hook with `git config core.hooksPath .githooks`, then commit. (If the folder was already a Git repo, install turned the hook on.) Open it in Claude Code and start with `/pre-pro`, or `/pre-pro retrofit` for an existing project after adding the retrofit item to the checklist (see `.claude/skills/setup/SKILL.md`, step 6).
 

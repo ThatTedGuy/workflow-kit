@@ -44,6 +44,8 @@ Install refuses to overwrite a file. For an existing project, list which of the 
 - **Move it to `docs/preprod/existing/` (Recommended):** the retrofit step reads it and carries over what matters. An old `CLAUDE.md` is the most important one.
 - **Stop setup,** so the owner can sort it out first.
 
+`.claude/settings.json` is the exception: install leaves the project's own copy in place. After install (step 4), show the owner the two settings from the kit's `template/dot-claude/settings.json`, `autoMemoryEnabled: false` and `autoCompactWindow: 400000`, and what each does (no automatic memory, since the docs and `docs/LESSONS.md` are the reviewed homes for what Claude learns; compacting before a session runs very long). With the owner's OK, add both keys to the project's file and keep everything else in it. If it already sets either key, ask which value to keep.
+
 If the project has uncommitted changes (`git status`), say so and recommend committing them first, so the setup is easy to review.
 
 ## 4. Install

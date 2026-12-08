@@ -26,6 +26,7 @@ Versions: **patch** fixes kit-owned files only; **minor** adds features, with an
 - The plan template has a "Systems" section and a "System" column in its Files table.
 - `docs/ARCHITECTURE.md` sections 4 and 5 say that cards are drafted in the plan and land in the doc when the work is committed. The "Planned" status is gone: the doc describes only built code.
 - `template/docs/LESSONS.md`, installed in new projects: the entry format and no lessons yet.
+- `.claude/settings.json` in new projects, project-owned, with two Claude Code settings: `autoMemoryEnabled: false`, since the docs and the lessons file are the reviewed homes for what Claude learns, and `autoCompactWindow: 400000`, which compacts a session before it runs deep into a very long context (on a model with a smaller context window, the window is the limit). `RULES.md` lists it in the doc map. Install keeps a project's own `.claude/settings.json` instead of refusing, and `/setup` merges the two keys into it with the owner's OK.
 
 ### Manual steps
 
@@ -33,6 +34,7 @@ Versions: **patch** fixes kit-owned files only; **minor** adds features, with an
 - Recommended: add the Code check row to the Checks table in `CLAUDE.md`, from the kit's `template/CLAUDE.template.md`. Until then, sessions check the limits by hand. If the project changed the limits in `CLAUDE.md`, put the numbers in `.claude/kit-settings.psd1` (`MaxFileLines`, `MaxFunctionLines`, `MaxLineLength`). Then run it once with `-All` to see where the code stands: older problems don't block reviews, only new or grown ones.
 - Optional: in `docs/ARCHITECTURE.md`, copy the new opening lines of sections 4 and 5 from the kit's template, and remove the "Planned" status. A system still marked Planned belongs in its sub-step's plan, under "Systems".
 - Recommended: copy `template/docs/LESSONS.md` from the kit to `docs/LESSONS.md` (replace `{{PROJECT_NAME}}` and `{{OWNER}}`). If the project has lessons elsewhere, such as notes on a bug that kept coming back, move them in, each with a "Stale when" line.
+- Recommended: add `"autoMemoryEnabled": false` and `"autoCompactWindow": 400000` to `.claude/settings.json` (create it from the kit's `template/dot-claude/settings.json` if the project has none). Anything worth keeping from Claude's automatic memory for this project belongs in `docs/LESSONS.md` or the doc it's about.
 
 ## 1.3.0 — 2026-12-06
 

@@ -102,6 +102,7 @@ The kit's standard docs and files. The project's own docs are under "Project doc
 | `.claude/kit/` | These rules, the kit's `VERSION`, the check scripts (`tools/check-credits.ps1`, `tools/check-docs.ps1`, `tools/check-code.ps1` with its parser `tools/code-scan.ps1`, and the `tools/read-settings.ps1` they share), `/talk`'s guard (`tools/talk-guard.ps1`), and `tools/run-ps.sh`, which runs a kit script with `pwsh` or Windows PowerShell | Kit-owned: replaced by kit updates |
 | `.githooks/pre-commit` | The Git hook that runs the License check before each commit (see "Checks") | The owner, to add project checks below the kit's |
 | `.claude/kit-settings.psd1` | The project's settings for the checks, such as extra asset types, required docs, placeholder kinds, and roadmap IDs. Any setting it lacks uses the script's default | Claude and the owner. Never edit the check scripts for this |
+| `.claude/settings.json` | The project's shared Claude Code settings. The kit's turn off automatic memory (`autoMemoryEnabled`), since the docs and `docs/LESSONS.md` are the reviewed homes for what Claude learns, and compact long sessions at 400,000 tokens (`autoCompactWindow`). Personal settings go in `.claude/settings.local.json`, which Git should ignore | The owner; Claude only with the owner's OK |
 | `.claude/skills/` | The kit's session commands, listed above | Kit-owned: replaced by kit updates. Skills the project adds itself are project-owned |
 
 ## Checks

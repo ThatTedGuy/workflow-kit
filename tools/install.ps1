@@ -32,6 +32,10 @@ $Version = (Get-Content -LiteralPath (Join-Path $KitRoot 'VERSION') -Raw).Trim()
 $KitSkills = @('code', 'plan-it', 'pre-pro', 'qa-docreview', 'quick-fix', 'review-fix-commit', 'talk')
 $KitOwnedTemplatePaths = @('dot-claude/kit') + ($KitSkills | ForEach-Object { "dot-claude/skills/$_" })
 
+# Project-owned files that a project may already have. Install leaves an existing
+# one as it is, instead of refusing, and says what to add to it (/setup step 3).
+$KeepIfPresent = @{ '.claude/settings.json' = 'autoMemoryEnabled (false) and autoCompactWindow (400000)' }
+
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 $KeyPattern = '\{\{([A-Z][A-Z0-9_]*)\}\}'
 
@@ -220,6 +224,8 @@ foreach ($f in $files) {
 $missing = @($needed.Keys | Where-Object { -not $values.ContainsKey($_) -or [string]::IsNullOrWhiteSpace([string]$values[$_]) } | Sort-Object)
 if ($missing.Count -gt 0) { Stop-Install "the answers file has no value for: $($missing -join ', ')." }
 
+$kept = @($files | Where-Object { $KeepIfPresent.ContainsKey($_.Installed) -and (Test-Path -LiteralPath (Join-Path $Project $_.Installed)) })
+$files = @($files | Where-Object { $kept -notcontains $_ })
 $clashes = @($files | Where-Object { Test-Path -LiteralPath (Join-Path $Project $_.Installed) } | ForEach-Object { $_.Installed })
 if ($clashes.Count -gt 0) { Stop-Install "these files already exist in ${Project}: $($clashes -join ', ')." }
 
@@ -246,6 +252,9 @@ if (Test-Path -LiteralPath (Join-Path $Project '.git')) {
 }
 
 Write-Output "OK: kit $Version installed into $Project ($($files.Count) files)."
+foreach ($k in $kept) {
+    Write-Output "Kept the project's own $($k.Installed). Add these settings to it by hand: $($KeepIfPresent[$k.Installed])."
+}
 if ($picked.Count) {
     Write-Output "Add-ons: $($picked -join ', '). Install copied their files; their changes to CLAUDE.md and"
     Write-Output 'the settings are made by /setup, or by following each add-on''s README in the kit''s addons/ folder.'
