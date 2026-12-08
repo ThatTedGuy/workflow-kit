@@ -46,7 +46,7 @@ Stages use the film and game-dev sense: pre-production is planning, production i
 
 ## Add-ons
 
-The core kit names no language, operating system, engine, or kind of project. Add-ons add the specific parts. `/setup` asks which you want; each one's `README.md` lists what it changes, all in project-owned files.
+The core kit names no operating system, engine, or kind of project, and assumes no language (the Code check reads many). Add-ons add the specific parts. `/setup` asks which you want; each one's `README.md` lists what it changes, all in project-owned files.
 
 | Add-on | For |
 | --- | --- |

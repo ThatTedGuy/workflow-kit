@@ -52,7 +52,7 @@ Each with the reason and what to do instead.
 
 Concrete and checkable. These are the defaults; {{OWNER}} can change them.
 
-- **Third copy:** before writing a third copy of similar logic, extract the shared part.
+- **Third copy:** before writing a third copy of similar logic (the same idea written a bit differently each time), extract the shared part. Identical blocks are already caught by the duplicate limit.
 - **Near the limit:** a file past about 80% of `MaxFileLines` gets its split planned in the next plan that touches it.
 - **Flag parameters:** a function that gains a flag parameter which switches what it does gets split into two functions.
 - **Reaching inside:** work that needs another system's internals stops and goes back to the plan. That's a boundary question for `docs/ARCHITECTURE.md`, not a coding choice.

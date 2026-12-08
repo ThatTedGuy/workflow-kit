@@ -18,7 +18,7 @@ In "Kit settings", the "Add-ons" line lists `unreal`.
 
 > - **Rule 8, for Unreal assets:** Claude can't edit `.uasset` or `.umap` files, which are binary. Asset work is done one of two ways: an editor Python script that Claude writes (the Python Editor Script Plugin), run by the commandlet `"<EngineDir>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<ProjectDir>\<ProjectName>.uproject" -run=pythonscript -script="<path to the .py file>"` or by the owner in the editor (File > Execute Python Script); or exact click steps for the owner, written as rule 8 says. Epic's Unreal MCP plugin is experimental, so the workflow never depends on it. Trying it in a prototype is fine.
 
-**Under "Project additions to the commands,"** replace "None." where these commands have a bullet, and add a bullet for the ones that have none:
+**Under "Project additions to the commands,"** add these lines to each command's bullet, replacing its "None." (another add-on, such as `game`, may already have added lines there; keep them). Add a bullet for a command that has none:
 
 - **`/plan-it`, extra reading:**
 
@@ -93,12 +93,13 @@ Suggested defaults (see "Suggested defaults" above).
 
 Suggested defaults for pre-production (see "Suggested defaults" above).
 
-**"Repo map",** rows to add:
+**"Repo map":** the repo map lists only folders that exist, so add this as a marker under its table, and turn each line into a row when its folder is first created:
 
-> | `Source/<ProjectName>/` | The core module: code every feature may use | Core | Yes |
-> | `Plugins/GameFeatures/<Feature>/` | One Game Feature plugin per feature: its code, content, and data | That feature | Yes |
-> | `Content/<ProjectName>/` | The project's own assets | By folder | Ask first (assets change through scripts or the owner's steps) |
-> | `Config/` | Engine and project settings (`.ini`) | None | Ask first |
+> TODO-DESIGN: confirm the planned layout:
+> - `Source/<ProjectName>/`: the core module, code every feature may use. Owner system: Core. Claude may edit: Yes.
+> - `Plugins/GameFeatures/<Feature>/`: one Game Feature plugin per feature, with its code, content, and data. Owner system: that feature. Claude may edit: Yes.
+> - `Content/<ProjectName>/`: the project's own assets. Owner system: by folder. Claude may edit: Ask first (assets change through scripts or the owner's steps).
+> - `Config/`: engine and project settings (`.ini`). Owner system: none. Claude may edit: Ask first.
 
 **"Big rules",** examples:
 
@@ -118,13 +119,14 @@ In `.claude/kit-settings.psd1`, add these lines inside the `@{ }`. If another ad
 ```
 ExtraAssetExtensions = @('.uasset', '.umap')
 ExtraTextExtensions  = @('.uproject', '.uplugin', '.usf', '.ush')
-ExtraCodeSkip        = @('*.generated.h', 'Intermediate/*', '*/Intermediate/*', 'Binaries/*', '*/Binaries/*', 'Saved/*',
-    'DerivedDataCache/*', 'Source/ThirdParty/*', 'Plugins/*/Source/ThirdParty/*')
+ExtraCodeSkip        = @('*.generated.h', '*.Build.cs', '*.Target.cs', 'Intermediate/*', '*/Intermediate/*', 'Binaries/*',
+    '*/Binaries/*', 'Saved/*', 'DerivedDataCache/*', 'Source/ThirdParty/*', 'Plugins/*/Source/ThirdParty/*')
 ```
 
 - `.uasset` and `.umap` are Unreal's binary assets and maps, so the license check covers them.
-- The text types let the doc check find placeholders in project, plugin, and shader files. `.ini`, `.cpp`, `.h`, and `.cs` are already on its list, and the Code check already reads `.cpp`, `.h`, and `.cs` (`Build.cs` and `Target.cs`).
-- `ExtraCodeSkip` keeps generated code, build output, and third-party source out of the Code check. Git normally ignores most of them already (section 6).
+- The text types let the doc check find placeholders in project, plugin, and shader files. `.ini`, `.cpp`, `.h`, and `.cs` are already on its list.
+- `ExtraCodeSkip` keeps generated code, build output, and third-party source out of the Code check, and the `Build.cs` and `Target.cs` files too: their module lists repeat from plugin to plugin on purpose. Git normally ignores the build output already (section 6).
+- **Each outside plugin** (one you didn't write) gets its folder added to `ExtraCodeSkip`, such as `'Plugins/<PluginName>/*'`, so the Code check doesn't treat its code as the project's.
 
 ## 5. Credits: the project's own assets and plugins
 
@@ -132,14 +134,15 @@ Every `.uasset` and `.umap` counts as an asset, and the license check treats any
 
 ```
 ### <ProjectName>: own work
-- Files: `Content/<ProjectName>/`, `Plugins/GameFeatures/`
+- Files: `Content/<ProjectName>/`, `Content/__ExternalActors__/<ProjectName>/`, `Content/__ExternalObjects__/<ProjectName>/`, `Plugins/GameFeatures/`
 - Author: <the owner>
 - License: the project's own
 - Attribution: none required
 - Added: YYYY-MM-DD
 ```
 
-- **Keep outside files out of those two folders.** The entry covers everything in them, so a third-party asset copied in would pass unseen. Outside content packs go in their own folder under `Content/`, such as `Content/<PackName>/`, and outside plugins in `Plugins/<PluginName>/`, each with its own entry.
+- The two `__External...__` folders hold the files One File Per Actor saves for the project's own levels (section 2). Check this: confirm the folder names after saving the first level.
+- **Keep outside files out of these folders.** The entry covers everything in them, so a third-party asset copied in would pass unseen. Outside content packs go in their own folder under `Content/`, such as `Content/<PackName>/`, and outside plugins in `Plugins/<PluginName>/`, each with its own entry.
 - **Why not change the vendor folders instead:** taking `plugins` off the vendor folder list would let every outside plugin pass with no entry.
 - **Epic's content:** Lyra, Epic's sample game, shows the patterns in section 2 well. Copy its patterns, not its code or content. Lyra, Fab content, and Epic's samples and Starter Content come under Epic's own license terms, which aren't on rule 6's list, so using any of them needs the owner's OK first and its own `CREDITS.md` entry.
 

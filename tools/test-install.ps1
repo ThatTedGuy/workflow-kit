@@ -247,7 +247,7 @@ $r = Run-CodeCheck ''
 Check 'clean code passes' ($r.Code -eq 0 -and $r.Output -match 'PASSED') $r.Output
 $r = Run-CodeCheck 'MaxFunctionLines = 4'
 $names = @([regex]::Matches($r.Output, 'function (\S+) is') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
-$expected = @('AMyActor::CountItems', 'Describe', 'Describe', 'first_word', 'Get-Greeting', 'load_items', 'parseItems')
+$expected = @('AMyActor::CountItems', 'Describe', 'Describe', 'first_word', 'Get-Greeting', 'load_items', 'parseItems', 'wrapped_signature')
 Check 'finds the long function in each language, and only those' (($names -join ',') -eq ($expected -join ',')) $r.Output
 
 Write-Lines 'long.py' (@(1..520) | ForEach-Object { "value_$_ = $_" })
@@ -256,6 +256,7 @@ Write-Lines 'wide.ts' @(('export const wide = "' + ('a' * 150) + '";'))
 $block = @(1..7) | ForEach-Object { "  const a$_ = input * $_;" }
 Write-Lines 'copy-a.ts' (@('export function copyA(input: number): number {') + $block + @('  return a7;', '}'))
 Write-Lines 'copy-b.ts' (@('export function copyB(input: number): number {') + $block + @('  return a1;', '}'))
+Write-Lines 'a-solo.ts' (@('export function solo(input: number): number {') + (@(1..7) | ForEach-Object { "  const s$_ = input - $_;" }) + @('  return s7;', '}'))
 $r = Run-CodeCheck ''
 Check 'fails a long file' ($r.Code -eq 1 -and $r.Output -match 'src/long\.py:1\s+file is 520 lines \(limit 500\)') $r.Output
 Check 'fails a long function' ($r.Output -match 'src/big\.ts:1\s+function bigOne is 67 lines \(limit 60\)') $r.Output
@@ -288,6 +289,12 @@ git -C $codeProject checkout -q -- src/big.ts 2>&1 | Out-Null
 Copy-Item -LiteralPath (Join-Path $src 'copy-a.ts') -Destination (Join-Path $src 'copy-c.ts')
 $r = Run-CodeCheck ''
 Check 'a new copy of committed code fails' ($r.Code -eq 1 -and $r.Output -match 'src/copy-c\.ts:1\s+lines 1-9, 9 lines, repeat src/copy-a\.ts:1') $r.Output
+# The original changed too, and sorts first: the copy is still new work.
+Add-Content -LiteralPath (Join-Path $src 'a-solo.ts') -Value '// touched'
+Copy-Item -LiteralPath (Join-Path $src 'a-solo.ts') -Destination (Join-Path $src 'z-solo.ts')
+$r = Run-CodeCheck ''
+$newPart = ($r.Output -split 'Already in older code')[0]
+Check 'a new copy fails when its original changed too' ($r.Code -eq 1 -and $newPart -match 'src/a-solo\.ts:1\s+lines 1-9, 9 lines, repeat src/z-solo\.ts:1') $r.Output
 $ErrorActionPreference = 'Stop'
 
 if ($WithClaude) {

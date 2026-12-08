@@ -25,7 +25,7 @@ Check each point, and note what you find:
 
 - **Plan match:** the diff does what the plan or report says, and nothing more. Remove anything that is OUT or UNLISTED for v1 instead of committing it. Parked ideas go to `docs/AFTER_V1.md`.
 - **Correctness:** bugs, edge cases, error handling, and crashes.
-- **Principles and standards:** every technical principle and code convention in CLAUDE.md holds, and so does every rule in `docs/CODE_STANDARDS.md`, including its "A finished change includes" list. When rule 7 is on, the content it names uses placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, and none was invented.
+- **Principles and standards:** every technical principle and code convention in CLAUDE.md holds, and so does every rule in `docs/CODE_STANDARDS.md` (if the project has it), including its "A finished change includes" list. When rule 7 is on, the content it names uses placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, and none was invented.
 - **Tests and build:** run the Tests and Build checks from the "Checks" table in CLAUDE.md. They must pass. New logic has tests, and for a plan, the tests its "Tests" section lists exist and ran. Record each check's result, such as how many tests passed, in "Review notes". If the project has no test runner yet, say so there.
 - **Code check:** run the Code check from the same table. It must pass for the new work. What it lists as older code goes to the clean-code review (section 3). If the table has no Code check row, or says `none`, step 3 checks the limits by hand.
 - **Docs:**
@@ -46,7 +46,7 @@ Messy code that no review catches can sink a project, so this step looks past th
 - **Duplication:** repeated logic, or two ways of doing the same thing.
 - **Readability:**
   - Names that no longer match what the code does, or a field reused to mean something else.
-  - Methods over the limit that do several jobs.
+  - Methods over the limit, and methods under it that still do several jobs.
   - Lines over the limit, or several statements on one line, that hide logic.
   - Tuning numbers loose in the code, and files that don't open with a line on what they hold.
 - **Structure:** a touched file over the size limit, or one that mixes several systems, with a split proposal. Code that crosses the boundaries in `docs/ARCHITECTURE.md`.

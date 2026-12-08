@@ -21,7 +21,7 @@ The workflow kit's rules, the same in every project. `CLAUDE.md` imports this fi
 Also:
 
 - **Never edit `docs/DESIGN.md` unless the owner asks.** If it looks wrong or out of date, list that as a note for the owner.
-- **Each fact in one home.** A decision goes in `docs/DECISIONS.md`, how a system is built in `docs/ARCHITECTURE.md` and how it works in its reference doc, how code is written in `docs/CODE_STANDARDS.md`, a warning learned from a mistake in `docs/LESSONS.md` (under "Project docs" in `CLAUDE.md`), and what's done and left in the plan's or report's notes. Other docs point to that home instead of repeating the fact. Older notes stay as they are: nothing already written is cut to fit this.
+- **Each fact in one home.** A decision goes in `docs/DECISIONS.md`, how a system is built in `docs/ARCHITECTURE.md` and how it works in its reference doc (under "Project docs" in `CLAUDE.md`), how code is written in `docs/CODE_STANDARDS.md`, a warning learned from a mistake in `docs/LESSONS.md`, and what's done and left in the plan's or report's notes. Other docs point to that home instead of repeating the fact. Older notes stay as they are: nothing already written is cut to fit this.
 - Every feature must serve at least one design pillar. A feature that serves none goes to the parking lot.
 - Never push to a remote unless the owner asks.
 

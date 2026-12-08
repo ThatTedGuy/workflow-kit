@@ -144,8 +144,17 @@ function Get-IndentFunctions($model) {
         if ($skel[$i] -notmatch $defPattern) { $i++; continue }
         $indent = ($Matches[1] -replace "`t", '    ').Length
         $name = $Matches[2]
+        # A signature can wrap over several lines and end at the def's own indent,
+        # as "    ) -> int:". The body starts after the line where its brackets close.
         $start = $i
-        $j = $i + 1
+        $open = 0
+        do {
+            $line = $skel[$start]
+            $open += ($line.Length - ($line -replace '[(\[]', '').Length) - ($line.Length - ($line -replace '[)\]]', '').Length)
+            if ($open -le 0) { break }
+            $start++
+        } while ($start -lt $skel.Count)
+        $j = $start + 1
         while ($j -lt $skel.Count) {
             $s = $skel[$j]
             if ($s.Trim() -ne '') {
@@ -154,8 +163,8 @@ function Get-IndentFunctions($model) {
             }
             $j++
         }
-        # Body: the lines after the def line, up to the last line before $j.
-        $found += [pscustomobject]@{ Name = $name; Line = $start + 1; Start = $start + 2; End = $j
+        # Body: the lines after the signature, up to the last line before $j.
+        $found += [pscustomobject]@{ Name = $name; Line = $i + 1; Start = $start + 2; End = $j
             Length = (Get-CodeLineCount $model ($start + 2) $j) }
         $i = $j
     }

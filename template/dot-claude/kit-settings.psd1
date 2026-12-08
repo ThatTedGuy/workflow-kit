@@ -91,8 +91,9 @@
     # ExtraCodeExtensions = @('.vue')
 
     # Files the code check never reads, as wildcards from the project root.
-    # Default: the kit's own scripts, prototypes/, vendor folders, node_modules,
-    # and generated or minified files (the full list is in check-code.ps1).
+    # Default: the kit's own scripts, prototypes/, addons/, vendor/, third_party/,
+    # thirdparty/, external/, node_modules, and generated or minified files (the
+    # full list is in check-code.ps1).
     # ExtraCodeSkip = @('src/generated/*')
 
     # Exceptions to the limits, each with the owner's OK and a docs/DECISIONS.md

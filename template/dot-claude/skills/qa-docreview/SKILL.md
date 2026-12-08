@@ -57,7 +57,7 @@ The reviews in `/review-fix-commit` see one change at a time. Some problems only
 
 - The Code check from the "Checks" table in CLAUDE.md, with `-All`. With no row, or `none`, note that and go on.
 - The largest code files, and the longest functions the Code check found.
-- The files changed most since the last gate (`git log` since the last gate report's date in `docs/qa/`).
+- The files changed most since the last gate (`git log` since the last gate report's date in `docs/qa/`, or since the project began at the first gate).
 - Hotspots: files that are both large and often changed.
 - Fix log areas in `docs/ARCHITECTURE.md` with three or more entries this phase.
 - A dependency scan: the imports and includes between systems (by the repo map), plus anything listed for `/qa-docreview` under "Project additions to the commands", checked against the boundaries table in `docs/ARCHITECTURE.md` section 6.
@@ -76,7 +76,7 @@ The reviews in `/review-fix-commit` see one change at a time. Some problems only
 
 Check each finding the subagent returns against the file and line it names before it goes in the report, and drop any that don't hold. Code health findings have the type "code health", and the report's "Code health" section gets the verdict. A project without `docs/ARCHITECTURE.md` skips the boundary and drift checks, with a note.
 
-**Lessons, at a gate:** search `docs/LESSONS.md` for lessons whose "Stale when" has come true, lessons that didn't apply all phase, and lessons ready to become a standing rule in `docs/CODE_STANDARDS.md` or `docs/ARCHITECTURE.md`. List them under "Lessons" in the report, for the owner to approve. Also list lessons to merge if the file holds more than about 30.
+**Lessons, at a gate,** if the project has `docs/LESSONS.md`: search it for lessons whose "Stale when" has come true, lessons that didn't apply all phase, and lessons ready to become a standing rule in `docs/CODE_STANDARDS.md` or `docs/ARCHITECTURE.md`. List them under "Lessons" in the report, for the owner to approve. Also list lessons to merge if the file holds more than about 30.
 
 **Blocking:** a phase gate can't pass while a blocker or major code health finding is open. The owner can accept one as tech debt, with a row in the tech debt table in `docs/ARCHITECTURE.md` and an entry in `docs/DECISIONS.md`; then it stops blocking.
 

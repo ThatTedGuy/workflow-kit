@@ -66,8 +66,9 @@ $defaults.CodeExtensions = @('.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '
     '.kt', '.kts', '.swift', '.go', '.rs', '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.ps1', '.psm1',
     '.py', '.gd', '.lua', '.rb', '.php', '.sh')
 # Files never checked, as wildcards from the project root: the kit's own scripts,
-# prototypes, vendored code, and generated or minified files.
-$defaults.CodeSkip = @('.claude/*', 'prototypes/*', 'vendor/*', '*/vendor/*', 'third_party/*', '*/third_party/*',
+# prototypes, vendored code, and generated or minified files. The vendor folders
+# match the license check's, except "plugins": a project's own plugins are checked.
+$defaults.CodeSkip = @('.claude/*', 'prototypes/*', 'addons/*', '*/addons/*', 'vendor/*', '*/vendor/*', 'third_party/*', '*/third_party/*',
     'thirdparty/*', '*/thirdparty/*', 'external/*', '*/external/*', 'node_modules/*', '*/node_modules/*',
     '*.min.js', '*.generated.*', '*.g.cs', '*.designer.cs')
 # 'path' lets a file past MaxFileLines; 'path: Name' lets one function past MaxFunctionLines.
@@ -202,19 +203,27 @@ if ($N -gt 0 -and $targets.Count) {
             $index[$key].Add(@($f, $p))
         }
     }
+    # The window hashes a changed file had at the last commit. A copy is older code only
+    # if both of its files had it then; a file that didn't change had all of its windows.
+    $headKeys = @{}
+    function Test-WindowAtHead([string]$file, [int]$key) {
+        if (-not $baselineOn) { return $false }
+        if ($targets -notcontains $file) { return $true }
+        if (-not $headKeys.ContainsKey($file)) {
+            $set = New-Object System.Collections.Generic.HashSet[int]
+            if (-not $headModels.ContainsKey($file)) { $headModels[$file] = Get-HeadModel $file }
+            if ($headModels[$file]) {
+                $ot = (Get-NormalizedLines $headModels[$file]).Text
+                for ($p = 0; $p -le $ot.Count - $N; $p++) { [void]$set.Add([string]::Join("`n", $ot, $p, $N).GetHashCode()) }
+            }
+            $headKeys[$file] = $set
+        }
+        return $headKeys[$file].Contains($key)
+    }
     $reported = New-Object System.Collections.Generic.HashSet[string]
     foreach ($f in $targets) {
         if (-not $norm.ContainsKey($f)) { continue }
         $t = $norm[$f].Text
-        # Window hashes the file had at the last commit, so old copies count as older code.
-        $oldKeys = New-Object System.Collections.Generic.HashSet[int]
-        if ($baselineOn) {
-            if (-not $headModels.ContainsKey($f)) { $headModels[$f] = Get-HeadModel $f }
-            if ($headModels[$f]) {
-                $ot = (Get-NormalizedLines $headModels[$f]).Text
-                for ($p = 0; $p -le $ot.Count - $N; $p++) { [void]$oldKeys.Add([string]::Join("`n", $ot, $p, $N).GetHashCode()) }
-            }
-        }
         $run = $null
         for ($p = 0; $p -le $t.Count - $N + 1; $p++) {
             $partner = $null
@@ -230,7 +239,9 @@ if ($N -gt 0 -and $targets.Count) {
                 }
             }
             if ($run -and $partner -and $partner[0] -eq $run.PFile -and $partner[1] -eq $run.PPos + ($p - $run.Start)) {
-                $run.End = $p; $run.Old = $run.Old -and $oldKeys.Contains($key); continue
+                $run.End = $p
+                $run.Old = $run.Old -and (Test-WindowAtHead $f $key) -and (Test-WindowAtHead $partner[0] $key)
+                continue
             }
             if ($run) {
                 $a = $norm[$f].Line[$run.Start]; $b = $norm[$f].Line[$run.End + $N - 1]
@@ -244,7 +255,10 @@ if ($N -gt 0 -and $targets.Count) {
                 }
                 $run = $null
             }
-            if ($partner) { $run = @{ Start = $p; End = $p; PFile = $partner[0]; PPos = $partner[1]; Old = $oldKeys.Contains($key) } }
+            if ($partner) {
+                $old = (Test-WindowAtHead $f $key) -and (Test-WindowAtHead $partner[0] $key)
+                $run = @{ Start = $p; End = $p; PFile = $partner[0]; PPos = $partner[1]; Old = $old }
+            }
         }
     }
 }

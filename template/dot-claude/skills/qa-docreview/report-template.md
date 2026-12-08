@@ -20,7 +20,7 @@ Two or three plain sentences on overall health, and anything blocking.
 
 Only at a gate, or when the focus is "code health" (`/qa-docreview` section 4).
 
-- **Verdict:** Pass, or Needs work (a blocker or major code health finding is open).
+- **Verdict:** Pass, or Needs work (a blocker or major code health finding is open and not accepted as tech debt).
 - **Mechanical pass:** the Code check result with `-All`, the largest files and functions, the hotspots, fix log areas with three or more entries, and boundary breaks the dependency scan found, each in a line or two.
 - **Independent review:** what the subagent read, how many findings it returned, and how many held up when checked. The findings themselves go in the table below.
 
