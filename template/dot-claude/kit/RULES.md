@@ -59,7 +59,7 @@ The owner's usage limit sets the project's pace, so sessions spend tokens carefu
 
 - **Pre-production:** `/pre-pro`, one checklist item per session, until the design doc is approved. In Post-production, `/pre-pro` also plans each update.
 - **Build track** (one sub-step): `/plan-it` → `/code` → `/review-fix-commit`, each in its own session.
-- **Quality track:** `/qa-docreview` → `/code` → `/review-fix-commit`. Run it at every phase gate, and whenever bugs or doc drift pile up.
+- **Quality track:** `/qa-docreview` → `/code` → `/review-fix-commit`. Run it at every phase gate, and whenever bugs or doc drift pile up. Each gate includes a code health review of the whole codebase, done by a fresh subagent that sees the code and the architecture doc but not the plans. A blocker or major code health finding fails the gate unless the owner accepts it as tech debt.
 - **Discussion:** `/talk`, any time, at any stage, for ideas, questions and concerns. Read-only, in its own session.
 - **Quick-fix lane:** `/quick-fix`, one session from request to commit, for a typo, wording, a config or tuning value, or a small bug whose cause is known. Limits: at most 3 files changed, no new files, and no feature, design change, new dependency, or owner decision. Anything bigger goes to the Build or Quality track. Quick fixes don't touch the roadmap.
 
@@ -69,7 +69,7 @@ The owner's usage limit sets the project's pace, so sessions spend tokens carefu
 | `/plan-it [sub-step]` | Plans the next sub-step and runs the v1 scope check. No code. | `docs/plans/<id>-<slug>.md` |
 | `/code [plan or report]` | Builds an approved plan, or a QA report's fixes. No commit. | Code and tests; updates the plan |
 | `/review-fix-commit [plan or report]` | Reviews, fixes, runs the license check, updates the docs, then commits. | A commit |
-| `/qa-docreview [focus]` | Runs QA and the doc-drift check. Changes no code. | `docs/qa/<date>-<focus>.md` |
+| `/qa-docreview [focus]` | Runs QA and the doc-drift check, and at a gate (or with the focus "code health") the code health review. Changes no code. | `docs/qa/<date>-<focus>.md` |
 | `/quick-fix [what to fix]` | Checks the request against the quick-fix limits, fixes it, runs the checks, reviews its own diff, then commits. Redirects anything bigger | A commit |
 | `/talk [topic]` | Talks an idea, question or concern through. Read-only: a hook blocks shell commands and every edit except the parking lot and decision log, for the rest of the session. Ends with a wrap-up of ideas, decisions, open questions and design doc notes | Rows in `docs/AFTER_V1.md` and `docs/DECISIONS.md`, only with the owner's OK |
 

@@ -37,7 +37,7 @@ Stages use the film and game-dev sense: pre-production is planning, production i
 | --- | --- |
 | `/pre-pro` | Pre-production: turn ideas into the design doc and roadmap, research a question, or build a throwaway prototype. `/pre-pro retrofit` drafts them, and the architecture doc, from an existing project's code. Later, plan each update |
 | `/plan-it` → `/code` → `/review-fix-commit` | Build track: one roadmap sub-step, each command in its own session. The review includes a clean-code review of every touched file: stacked fixes, leftovers, duplication, readability, and size. Mess in older code gets its own cleanup commit |
-| `/qa-docreview` → `/code` → `/review-fix-commit` | Quality track: at every phase gate, and when bugs or doc drift pile up |
+| `/qa-docreview` → `/code` → `/review-fix-commit` | Quality track: at every phase gate, and when bugs or doc drift pile up. Each gate adds a code health review of the whole codebase by a fresh subagent that never sees the plans: systems that reach into each other, scattered features, files that do everything, and the architecture doc against the code. It's the expensive review, so it runs at gates rather than every sub-step, and its blocker and major findings block the gate |
 | `/quick-fix` | A typo, wording, a config or tuning value, or a small bug whose cause is known, from request to commit in one session. It checks first that the fix doesn't stack on an earlier one. Limits: at most 3 files changed, no new files, no feature, design change, new dependency, or owner decision |
 | `/talk` | Talk an idea, question or concern through. Read-only: a hook blocks shell commands and every edit except the parking lot and decision log |
 

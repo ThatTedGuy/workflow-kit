@@ -16,12 +16,20 @@ Two or three plain sentences on overall health, and anything blocking.
 
 <the results; or, when the focus skips them: "Not run", the last passing run and its date, and what has changed since>
 
+## Code health
+
+Only at a gate, or when the focus is "code health" (`/qa-docreview` section 4).
+
+- **Verdict:** Pass, or Needs work (a blocker or major code health finding is open).
+- **Mechanical pass:** the Code check result with `-All`, the largest files and functions, the hotspots, fix log areas with three or more entries, and boundary breaks the dependency scan found, each in a line or two.
+- **Independent review:** what the subagent read, how many findings it returned, and how many held up when checked. The findings themselves go in the table below.
+
 ## Findings
 
 | ID | Type | Severity | Where | What is wrong | Suggested fix | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
 
-- Type: bug, drift, doc gap, scope, license, or performance.
+- Type: bug, drift, doc gap, scope, license, performance, or code health.
 - Severity: blocker, major, or minor.
 - Owner: Claude or the owner.
 
@@ -35,10 +43,11 @@ Only for gate reviews.
 
 | Gate condition | Result | Evidence |
 | --- | --- | --- |
+| Code health: no blocker or major code health finding open, or each accepted as tech debt | | |
 
 ## Workflow review
 
-Only for gate reviews. How the phase's work went, and up to three suggested changes to the workflow (`/qa-docreview` section 4).
+Only for gate reviews. How the phase's work went, and up to three suggested changes to the workflow (`/qa-docreview` section 5).
 
 | What happened | Evidence | Suggested change |
 | --- | --- | --- |

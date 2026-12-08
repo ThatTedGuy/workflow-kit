@@ -1,7 +1,7 @@
 ---
 name: qa-docreview
-description: Quality track, session 1 of 3. Checks code and docs for drift from DESIGN.md, tests the build when the focus needs it, and writes a findings report to docs/qa/. Changes no code. Run at every phase gate and whenever bugs or doc drift pile up.
-argument-hint: "[focus, e.g. 'Phase 1 gate' or 'login'; blank = everything built so far]"
+description: Quality track, session 1 of 3. Checks code and docs for drift from DESIGN.md, tests the build when the focus needs it, reviews the whole codebase's health at phase gates, and writes a findings report to docs/qa/. Changes no code. Run at every phase gate and whenever bugs or doc drift pile up.
+argument-hint: "[focus, e.g. 'Phase 1 gate', 'code health' or 'login'; blank = everything built so far]"
 disable-model-invocation: true
 ---
 
@@ -49,9 +49,40 @@ For each mismatch, quote the `DESIGN.md` line and give the file and line in the 
 - Anything listed for `/qa-docreview` under "Project additions to the commands" in CLAUDE.md.
 - Record every bug with steps to reproduce it.
 
-## 4. Phase gate (when the focus is a gate)
+## 4. Code health (at every phase gate, and when the focus is "code health")
 
-Mark each condition in the gate line PASS, FAIL, or "the owner verifies", with the evidence. Do the same for the "Done when" line of every step in the phase.
+The reviews in `/review-fix-commit` see one change at a time. Some problems only show across the whole codebase, such as systems that look separate but reach into each other's internals. This review looks for them. It's the expensive review, so it runs at gates and on request, never for other focuses.
+
+**Mechanical pass first.** It's cheap, and it tells the reading where to look:
+
+- The Code check from the "Checks" table in CLAUDE.md, with `-All`. With no row, or `none`, note that and go on.
+- The largest code files, and the longest functions the Code check found.
+- The files changed most since the last gate (`git log` since the last gate report's date in `docs/qa/`).
+- Hotspots: files that are both large and often changed.
+- Fix log areas in `docs/ARCHITECTURE.md` with three or more entries this phase.
+- A dependency scan: the imports and includes between systems (by the repo map), plus anything listed for `/qa-docreview` under "Project additions to the commands", checked against the boundaries table in `docs/ARCHITECTURE.md` section 6.
+
+**Independent review.** Hand the reading and judging to a fresh subagent (the Agent tool), so it judges the code as it is, not as the plans meant it. Its brief holds only: `docs/ARCHITECTURE.md`, `docs/CODE_STANDARDS.md` (or the code conventions in CLAUDE.md), the mechanical results, the paths of the hotspots and of the files on each edge between systems, the list below, and how to report (a finding per problem: where, what, why it matters, and a severity). Never the phase's plans or QA reports, or this session's notes. It reads the hotspots and the edges between systems, not the whole codebase. This session reads only its findings, so the cost is about what reading the code here would be, and this session stays short. Look for:
+
+- **The Modular Mirage:** code reaching into another system's internals, shared state that several systems change, circular dependencies, and a "module" every other module needs.
+- **Scattered functionality:** one feature's logic spread across many systems, or one idea built in several places.
+- **God classes and files:** one that many systems call, that keeps growing, and that owns unrelated jobs.
+- **Broken big rules and layers** (`docs/ARCHITECTURE.md` sections 2 and 6).
+- **Duplication across systems.**
+- **Architecture doc drift:** the repo map, systems index, and cards against the code.
+- **Dead code and unused systems.**
+- **Systems marked Working that have no tests.**
+- **Tech debt rows** open for more than one phase.
+
+Check each finding the subagent returns against the file and line it names before it goes in the report, and drop any that don't hold. Code health findings have the type "code health", and the report's "Code health" section gets the verdict. A project without `docs/ARCHITECTURE.md` skips the boundary and drift checks, with a note.
+
+**Lessons, at a gate:** search `docs/LESSONS.md` for lessons whose "Stale when" has come true, lessons that didn't apply all phase, and lessons ready to become a standing rule in `docs/CODE_STANDARDS.md` or `docs/ARCHITECTURE.md`. List them under "Lessons" in the report, for the owner to approve. Also list lessons to merge if the file holds more than about 30.
+
+**Blocking:** a phase gate can't pass while a blocker or major code health finding is open. The owner can accept one as tech debt, with a row in the tech debt table in `docs/ARCHITECTURE.md` and an entry in `docs/DECISIONS.md`; then it stops blocking.
+
+## 5. Phase gate (when the focus is a gate)
+
+Mark each condition in the gate line PASS, FAIL, or "the owner verifies", with the evidence. Do the same for the "Done when" line of every step in the phase, and for the code health condition (section 4): PASS when no blocker or major code health finding is open, or each one is accepted as tech debt.
 
 **Workflow review.** Look back at how the phase's work went, not the work itself. Search the phase's plans and QA reports (their "Coding notes", "Fixes made", and "Review notes"), the decision log, and `git log` for:
 
@@ -62,7 +93,7 @@ Mark each condition in the gate line PASS, FAIL, or "the owner verifies", with t
 
 Suggest at most three changes to the workflow (the session commands, `RULES.md`, `CLAUDE.md`, or the templates), each with the evidence behind it. These are for the owner to approve, so they go under "For the owner", never straight into the files.
 
-## 5. Write the report
+## 6. Write the report
 
 Save it to `docs/qa/<YYYY-MM-DD>-<focus-slug>.md`, following [report-template.md](report-template.md). Give each finding:
 
@@ -73,11 +104,12 @@ Save it to `docs/qa/<YYYY-MM-DD>-<focus-slug>.md`, following [report-template.md
 
 **Lessons.** This session changes no docs, so it proposes lessons in the report instead, under "Lessons", in the entry format of `docs/LESSONS.md`: one for each problem likely to come back, such as one fixed twice or found again by this review. The `/review-fix-commit` session that commits the report's fixes adds them. A project without `docs/LESSONS.md` skips this.
 
-## 6. Hand off
+## 7. Hand off
 
 Tell the owner, in plain language:
 
 - The top findings.
+- At a gate or a code health review, the code health verdict.
 - Anything blocking.
 - The items only the owner can do: design doc changes, creative content, hands-on testing, and approvals.
 
