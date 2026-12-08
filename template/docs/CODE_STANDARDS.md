@@ -64,4 +64,4 @@ Concrete and checkable. These are the defaults; {{OWNER}} can change them.
 - No debug output, dead code, commented-out code, workarounds that are no longer needed, or two ways of doing the same thing.
 - Comments that explain why, not what, kept short and plain. A comment the change made stale is fixed.
 - `docs/ARCHITECTURE.md` updated for any system change, and a fix log entry for each round of fixes.
-- A `CREDITS.md` entry for every third-party package, asset, or piece of borrowed code.
+- Credits done for anything third-party ("Dependencies" in `CLAUDE.md`).

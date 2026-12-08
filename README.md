@@ -21,6 +21,7 @@ To install without `/setup`, see "Install by hand".
 | `addons/` | Optional add-ons: `creative-content`, `game`, `obsidian`, `unity`, `unreal`, `windows` (see "Add-ons") |
 | `.claude/skills/setup/` | The `/setup` command |
 | `personal/` | Your personal profile and answers files, which Git ignores. `example.psd1` shows the format |
+| `tests/` | Inputs for the kit's tests: sample answers, and code samples for the code check |
 | `tools/install.ps1` | Install, update, and migrate |
 | `tools/test-install.ps1` | Installs into a temp folder and checks the result |
 | `tools/check-template.ps1` | Fails if a loadable name slips into `template/` or `addons/` |
@@ -36,7 +37,7 @@ Stages use the film and game-dev sense: pre-production is planning, production i
 | Command | When |
 | --- | --- |
 | `/pre-pro` | Pre-production: turn ideas into the design doc and roadmap, research a question, or build a throwaway prototype. `/pre-pro retrofit` drafts them, and the architecture doc, from an existing project's code. Later, plan each update |
-| `/plan-it` → `/code` → `/review-fix-commit` | Build track: one roadmap sub-step, each command in its own session. The review includes a clean-code review of every touched file: stacked fixes, leftovers, duplication, readability, and size. Mess in older code gets its own cleanup commit |
+| `/plan-it` → `/code` → `/review-fix-commit` | Build track: one roadmap sub-step, each command in its own session. The plan drafts the card of each system the work adds or changes, so where code goes and what it may touch are settled before it's written. `/code` and the review run the Code check, which fails files, functions, and lines over the limits and copied blocks of code. The review adds a clean-code review of every touched file: stacked fixes, leftovers, duplication, readability, and size. Mess in older code gets its own cleanup commit |
 | `/qa-docreview` → `/code` → `/review-fix-commit` | Quality track: at every phase gate, and when bugs or doc drift pile up. Each gate adds a code health review of the whole codebase by a fresh subagent that never sees the plans: systems that reach into each other, scattered features, files that do everything, and the architecture doc against the code. It's the expensive review, so it runs at gates rather than every sub-step, and its blocker and major findings block the gate |
 | `/quick-fix` | A typo, wording, a config or tuning value, or a small bug whose cause is known, from request to commit in one session. It checks first that the fix doesn't stack on an earlier one. Limits: at most 3 files changed, no new files, no feature, design change, new dependency, or owner decision |
 | `/talk` | Talk an idea, question or concern through. Read-only: a hook blocks shell commands and every edit except the parking lot and decision log |
@@ -133,7 +134,7 @@ pwsh -NoProfile -File tools/check-template.ps1
 pwsh -NoProfile -File tools/test-install.ps1
 ```
 
-The second installs into a temp folder and checks the result: no leftover placeholders, the kit's commands and settings, add-ons and profiles, the doc check, the `/talk` guard, the license hook in a throwaway Git repo, an update, and the refusals. It tests whichever PowerShell runs it, so run it once with `pwsh` and once with Windows PowerShell to compare the two. Add `-WithClaude` to also start a short headless Claude Code session in the test folder and ask which commands it sees (uses a little of your usage). It needs a signed-in `claude` command; without one it skips. To check by hand instead, install into a scratch folder, open it in the desktop app, and type `/`: the kit's commands should be listed, and asking "who is the owner?" should give the name from your answers file.
+The second installs into a temp folder and checks the result: no leftover placeholders, the kit's commands, docs, and settings, add-ons and profiles, the doc check, the `/talk` guard, the license hook in a throwaway Git repo, the code check on the samples in `tests/code-check/`, an update of an older project, and the refusals. It tests whichever PowerShell runs it, so run it once with `pwsh` and once with Windows PowerShell to compare the two. Add `-WithClaude` to also start a short headless Claude Code session in the test folder and ask which commands it sees (uses a little of your usage). It needs a signed-in `claude` command; without one it skips. To check by hand instead, install into a scratch folder, open it in the desktop app, and type `/`: the kit's commands should be listed, and asking "who is the owner?" should give the name from your answers file.
 
 ## License
 

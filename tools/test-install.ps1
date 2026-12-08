@@ -174,6 +174,10 @@ Set-Content -LiteralPath (Join-Path $project '.claude/kit/dropped.txt') -Value '
 New-Item -ItemType Directory -Path (Join-Path $project '.claude/skills/mine') | Out-Null
 Set-Content -LiteralPath (Join-Path $project '.claude/skills/mine/SKILL.md') -Value "---`nname: mine`n---`nProject skill."
 Add-Content -LiteralPath (Join-Path $project 'CLAUDE.md') -Value 'Project note.'
+# A 1.3.0 project has none of 1.4.0's project-owned files, and no Code check row.
+foreach ($f in @('docs/CODE_STANDARDS.md', 'docs/LESSONS.md', '.claude/settings.json')) { Remove-Item -LiteralPath (Join-Path $project $f) }
+$claudePath = Join-Path $project 'CLAUDE.md'
+(Get-Content -LiteralPath $claudePath) | Where-Object { $_ -notmatch '^\| Code check \|' } | Set-Content -LiteralPath $claudePath -Encoding utf8
 $before = Get-Hashes $project
 $r = Run-Install @('-Project', $project, '-Update')
 Check 'update succeeds' ($r.Code -eq 0) $r.Output
@@ -186,6 +190,11 @@ Check 'VERSION updated' ((Get-Content -LiteralPath (Join-Path $project '.claude/
 $kitOwned = '^\.claude/(kit/|skills/(' + ($Skills -join '|') + ')/)'
 $changed = @($before.Keys | Where-Object { $_ -notmatch $kitOwned -and $before[$_] -ne $after[$_] })
 Check 'project-owned files unchanged' ($changed.Count -eq 0) ($changed -join ', ')
+Check 'update adds no project-owned files' (-not (Test-Path -LiteralPath (Join-Path $project 'docs/CODE_STANDARDS.md')))
+Push-Location $project
+$doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
+Pop-Location
+Check 'doc check passes in an updated older project' ($LASTEXITCODE -eq 0) $doc
 
 Write-Output 'License hook (Git pre-commit)'
 # Git writes progress to stderr, which Windows PowerShell turns into an error under 'Stop'.

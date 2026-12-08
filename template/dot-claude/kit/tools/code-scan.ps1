@@ -18,8 +18,8 @@
 #     function, so test files often have no function-length check.
 #   - Function length counts the lines between the braces (or the indented body)
 #     that aren't blank or only comments. Lines inside a multi-line string count.
-#   - Preprocessor lines and all-caps macro lines, such as UFUNCTION(...) or
-#     GENERATED_BODY(), are skipped when reading headers.
+#   - Preprocessor lines and lines that are only an all-caps macro, such as
+#     EXPORT_API(...) or DECLARE_BODY(), are skipped when reading headers.
 #   - Not handled: JavaScript regex literals that contain braces or quotes, C++
 #     constructor initializer lists that use braces (Foo() : a{1} {), string
 #     interpolation that nests the same quote, and a function whose header is only
@@ -52,7 +52,7 @@ $CodeTokenRegex = @{}
 foreach ($k in $CodeTokenPatterns.Keys) { $CodeTokenRegex[$k] = New-Object regex($CodeTokenPatterns[$k], 'Compiled') }
 
 # Lines the header reader skips in brace languages: preprocessor lines (with their
-# \ continuations) and lines that are only an all-caps macro, such as UCLASS().
+# \ continuations) and lines that are only an all-caps macro, such as DECLARE_BODY().
 $CodeSkipLineRegex = New-Object regex(('(?m)^[ \t]*#[ \t]*(?:if|ifdef|ifndef|elif|else|endif|define|undef|include|pragma|region|' +
     'endregion|error|warning|line|import)\b(?:[^\n]*\\\r?\n)*[^\n]*|^[ \t]*[A-Z_][A-Z0-9_]*[ \t]*(?:\([^;{}\n]*\))?[ \t]*\r?$'))
 
