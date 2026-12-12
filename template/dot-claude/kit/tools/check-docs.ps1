@@ -9,8 +9,13 @@
          in DESIGN.md ("Roadmap" and "Updates after v1"), in the same order.
       3. Every step in DESIGN.md has a "Done when" line.
       4. ROADMAP_STATUS.md is consistent: no step or gate is ticked while work
-         under it is open, and "Next sub-step" points at the first open one.
+         under it is open, and "Next sub-step" points at the first open one. A
+         sub-step whose art is still being made can sit on the "Art in progress"
+         line: then each ID there must be an open sub-step, and "Next sub-step"
+         points at the first open one that isn't on that line.
       5. The parking lots in AFTER_V1.md and DESIGN.md hold the same ideas.
+      6. The asset list, if the project has one (docs/art/ASSET_LIST.md), passes
+         art-list.ps1 -Check.
     It also reports the stage and the pre-production checklist, counts the
     content placeholders and TODO-DESIGN markers by file, and lists double-brace
     blanks left from install. TODO-DESIGN markers left once pre-production is
@@ -77,7 +82,7 @@ $defaults.TextExtensions = @('.md', '.txt', '.cs', '.json', '.yaml', '.yml',
 # with its own IDs, such as Day > Phase > Step (D1A4), changes all six. A sub-step ID must be
 # followed by a space in the docs. PowerShell names ignore case, so a setting must not share a
 # name with a variable below ($stepId, $gateId): hence "Pattern".
-$defaults.SubStepPattern = '\d+\.\d+\.\d+'
+$defaults.SubStepPattern = $DefaultSubStepPattern
 $defaults.StepWord = 'Step'
 $defaults.StepPattern = '\d+\.\d+'
 $defaults.GateWord = 'Phase'
@@ -240,12 +245,17 @@ $sGates = New-Object System.Collections.Generic.List[string]
 $stepOpen = @{}       # step id -> number of open sub-steps
 $stepDone = @{}       # step id -> "Done when" ticked
 $gateDone = @{}       # phase number -> gate ticked
-$firstOpen = $null
+$openIds = New-Object System.Collections.Generic.List[string]
 $nextPointer = $null
+$artLine = $null     # the IDs on the "Art in progress" line, if there is one
 $curStep = $null
 
 foreach ($l in $status) {
     if ($l -match "^\*\*Next sub-step:\*\*\s*($SubStepPattern)") { $nextPointer = $Matches[1]; continue }
+    if ($l -match '^\*\*Art in progress:\*\*(.*)$') {
+        $artLine = @([regex]::Matches($Matches[1], "(?<![\w.])$SubStepPattern(?![\w.])") | ForEach-Object { $_.Value })
+        continue
+    }
     if ($l -match "^#{3,6}\s+$StepWord\s+($StepPattern)\b") {
         $curStep = $Matches[1]
         $sSteps.Add($curStep)
@@ -259,7 +269,7 @@ foreach ($l in $status) {
         $id = $Matches[2]
         $sSub.Add($id)
         if (-not $ticked) {
-            if (-not $firstOpen) { $firstOpen = $id }
+            $openIds.Add($id)
             if ($curStep) { $stepOpen[$curStep] = $stepOpen[$curStep] + 1 }
         }
         continue
@@ -307,14 +317,29 @@ foreach ($phase in $sGates) {
         }
     }
 }
+# Sub-steps on the "Art in progress" line still count as open, but "Next sub-step" skips them.
+$artIds = @($artLine | Where-Object { $_ })
+foreach ($id in $artIds) {
+    if ($openIds -notcontains $id) {
+        $why = if ($sSub -contains $id) { 'is ticked' } else { 'is not in the roadmap' }
+        $problems.Add("$id is on the ""Art in progress"" line but $why. Take it off the line.")
+    }
+}
+$firstOpen = @($openIds | Where-Object { $artIds -notcontains $_ }) | Select-Object -First 1
+if (-not $firstOpen -and $artIds.Count) { $firstOpen = $nextPointer }   # every open sub-step is art in progress
+if ($null -ne $artLine -and -not $artIds.Count) {
+    $problems.Add('ROADMAP_STATUS.md has an empty "Art in progress" line. Remove it.')
+}
 if (-not $nextPointer) {
     # Pre-production has no roadmap to point into yet.
     if (-not $preProduction) { $problems.Add('ROADMAP_STATUS.md has no "**Next sub-step:** <id>" line') }
 } elseif ($firstOpen -and $nextPointer -ne $firstOpen -and -not $preProduction) {
-    $problems.Add("ROADMAP_STATUS.md says the next sub-step is $nextPointer, but the first open one is $firstOpen")
+    $notOnLine = if ($artIds.Count) { ' not on the "Art in progress" line' } else { '' }
+    $problems.Add("ROADMAP_STATUS.md says the next sub-step is $nextPointer, but the first open one$notOnLine is $firstOpen")
 }
 if ($problems.Count -eq $before) {
     $where = if ($preProduction) { 'no sub-step is due until production starts' }
+             elseif ($firstOpen -and $artIds.Count) { "next sub-step is $firstOpen, art in progress: $($artIds -join ', ')" }
              elseif ($firstOpen) { "next sub-step is $firstOpen" }
              else { 'every sub-step is ticked' }
     $report.Add("[OK]      Status consistency: ticks agree, $where")
@@ -338,6 +363,18 @@ if ($onlyAfter.Count -or $onlyDesign.Count) {
     $report.Add("[CHECK]   Parking lot: $($onlyDesign.Count) idea(s) only in DESIGN.md, $($onlyAfter.Count) only in AFTER_V1.md")
 } else {
     $report.Add("[OK]      Parking lot: $($afterIdeas.Count) ideas, same in both docs")
+}
+
+# --- 6. Asset list ---------------------------------------------------------------------------
+
+if (Test-Path -LiteralPath (Join-Path $root 'docs/art/ASSET_LIST.md')) {
+    $artOut = @(& (Join-Path $PSScriptRoot 'art-list.ps1') -Check)
+    if ($LASTEXITCODE -eq 0) {
+        $report.Add("[OK]      $($artOut[-1] -replace '^Asset list check PASSED: ', 'Asset list: ')")
+    } else {
+        $report.Add('[PROBLEM] Asset list: format problems (details below, from art-list.ps1 -Check)')
+        foreach ($line in @($artOut | Select-Object -Skip 1)) { $problems.Add("Asset list: $($line.Trim())") }
+    }
 }
 
 # --- Placeholders and setup blanks ---------------------------------------------------------

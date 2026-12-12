@@ -16,6 +16,7 @@ Input: $ARGUMENTS
 - Read the "Stage:" line in `docs/ROADMAP_STATUS.md`.
   - **Production:** stop and say the next session is `/plan-it`.
   - **Post-production:** this session plans an update ("Update" in section 3). If an approved update still has open sub-steps, say so and ask the owner before planning another.
+- **Asked for art assets:** `/art` starts in Production, once a sub-step's plan lists the assets, so say that. What pre-production must learn about art, such as which tools fit the look, is research or a prototype here.
 - **No input:** pick the first unticked item on the "Pre-production checklist" that is ready. The roadmap waits until every other design item is ticked.
 - **`retrofit`, or the checklist's first item is the retrofit item:** this session is a retrofit ("Retrofit" in section 3). It comes before every other item.
 - **A question ID or topic:** find it in `docs/preprod/QUESTIONS.md` or on the checklist. If it's new, add it to `QUESTIONS.md` first.
@@ -41,7 +42,7 @@ One kind per session.
 - When rule 7 is on, the content it names, such as names, story, and user-facing text, stays as placeholders of the kinds under "Placeholder kinds" in CLAUDE.md, such as `TODO-CONTENT`, unless the owner wrote it.
 - Every system and feature must serve a pillar. An idea that serves none goes to `docs/AFTER_V1.md`.
 - Write it into `docs/DESIGN.md` under its heading, marked "(draft)" until the owner approves it.
-- **The roadmap item:** split v1 scope into phases, steps, and sub-steps, ending with phases for polish, bug fixing, and the v1 release. Each sub-step should fit one Build-track cycle. Each step gets a "Done when" line someone can check, and each phase a gate. Copy it into `docs/ROADMAP_STATUS.md` as checkboxes.
+- **The roadmap item:** split v1 scope into phases, steps, and sub-steps, ending with phases for polish, bug fixing, and the v1 release. Each sub-step should fit one plan from `/plan-it`: a few build parts and, when it needs art, a slice of the asset list. Each step gets a "Done when" line someone can check, and each phase a gate. Copy it into `docs/ROADMAP_STATUS.md` as checkboxes.
 - **Project design items:** also work any `/pre-pro` design items listed under "Project additions to the commands" in CLAUDE.md, the same way.
 
 ### Retrofit: draft the design doc from existing code
@@ -75,6 +76,7 @@ For a project that had code before the kit (`/setup` adds the retrofit item). Th
 - It's throwaway code: no tests or polish needed. Licenses still apply: add a `CREDITS.md` entry before using any third-party asset or library (rule 6).
 - Keep it to about 40 tool calls. If it needs more, stop at a point where it runs, and note what's left.
 - Tell the owner exactly how to run it and what to judge (rule 8). Record the result under the question once the owner has tried it.
+- **An art tool prototype** (does this generator or tool chain fit the look?): once the owner approves the result, offer to draft its steps as a section in `docs/art/RECIPE.md`, made from `.claude/skills/art/recipe-template.md` if the file is new, and marked Draft. A Draft section is only a starting point: the Build track writes the real one, and `/art` doesn't use it.
 
 ### Update: plan the next version (Post-production only)
 

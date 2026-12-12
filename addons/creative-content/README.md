@@ -24,4 +24,4 @@ In "Kit settings", the "Add-ons" line lists `creative-content`.
 >
 > - `TODO-CONTENT`: names, user-facing text, and story.
 
-The doc check counts `TODO-CONTENT` by default, so `.claude/kit-settings.psd1` needs no change. A project that uses other kinds lists them there as `PlaceholderKinds`.
+The doc check counts `TODO-CONTENT` by default, so `.claude/kit-settings.psd1` needs no change. It counts placeholders in the asset list's rows too (`docs/art/assets/`), such as a blank label on a prop that `/art` made. A project that uses other kinds lists them there as `PlaceholderKinds`.

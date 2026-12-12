@@ -51,6 +51,7 @@ If the input is blank, ask what to fix. If the request fails a limit, say which 
 - If the fix involved a choice, such as which of two values, log it in `docs/DECISIONS.md` (rule 4) in the same commit.
 - Add an entry to the fix log in `docs/ARCHITECTURE.md` (what changed, why, and any earlier fix it replaces) in the same commit, if the project has that doc.
 - Don't touch `docs/ROADMAP_STATUS.md`: quick fixes aren't roadmap work.
+- Stage by path: only the files this fix changed and its doc updates. Never `git add -A` or `git add .`: other sessions may have uncommitted work side by side.
 - Commit message subject: `Quick fix: <what changed>`, then a line or two on why.
 - Never push unless the owner asks.
 

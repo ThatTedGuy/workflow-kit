@@ -7,6 +7,49 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 1.5.0 — 2026-12-11
+
+### Kit-owned changes
+
+- **A new Art track, with one command: `/art`.** It makes art assets in batches: it makes them, shows them on a contact sheet, keeps or redoes each one on the owner's one-line reply (such as "keep 1-6 and 8, redo 7 too shiny, cut 9"), runs the License and Doc checks, and commits its own work. The owner's eye is the review, so there's no `/review-fix-commit` step. It takes three inputs: `/art <sub-step>` makes the next batch of that sub-step's asset list rows; `/art <request>` makes up to 3 assets on the spot, after a one-line scope check and a duplicate check; and `/art <QA report>` remakes what a report's art findings name. It makes only discrete assets with no behaviour, never places them in a level, and follows the project's own recipe (`docs/art/RECIPE.md`) for how each kind is made, so the command fits any engine. With no recipe section for a kind, it works in sketch mode. `SKILL.md` covers one session; `rare-cases.md` covers sketch mode, sub-steps that build the recipe, QA report mode, cut-off sessions, the owner taking over an asset, and recipe changes mid-session. The skill folder also holds the templates for the asset list, its group files, and the recipe.
+- **The asset list:** `docs/art/ASSET_LIST.md` (the column guide, the statuses, and a contents table) plus one file of rows per group in `docs/art/assets/`. The statuses are suggested, to make, waiting for review, kept, sketch, on hold, and cut. Claude only suggests rows; only rows the owner approved get made. `/plan-it` or `/art` makes the files from the templates the first time a sub-step needs art.
+- **Two new scripts** in `.claude/kit/tools/`, plain PowerShell with no dependencies. `art-list.ps1` prints a sub-step's next batch, finds rows by name or status, sums up a sub-step's rows and whether its art is finished, and checks the list's format, so sessions never read the whole list. `contact-sheet.ps1` writes an HTML page of numbered previews from a CSV list: images, sounds and clips that play, links for anything else, and flagged tiles, each opening at full size on click.
+- **`RULES.md`:**
+  - The Art track in "Session types and commands", the Stages table, and the command table. `/plan-it` now also writes asset list rows.
+  - Rule 1 and the top line let a long art sub-step sit on a new "Art in progress" line in `docs/ROADMAP_STATUS.md` while later sub-steps start. "Next sub-step" then points at the first open sub-step not on that line, and starting one after it still asks first.
+  - Rule 4: the owner's keep, redo and cut calls and one-off overrides are recorded in the asset's row only. Rule 5: the last session in the plan's order ticks the sub-step. Rule 9: the one-line replies to a contact sheet or to drafted rows are an exception, and work the same with multiple-choice questions off.
+  - A new Kit setting, "Art batch size" (default 10). "Token use" reads the asset list through its helper.
+  - The doc map adds the asset list, the recipe, `docs/art/previews/`, and the `.art-scratch/` folder. `/art` runs the License check itself. The Quality track says art findings are fixed by `/art`, not `/code`.
+- **`/plan-it` runs an art check** right after the scope check, every time: yes, no, or ask the owner. For yes, it drafts the sub-step's rows group by group for a one-line approval per group, checks that the recipe has a section for every kind, and writes the session order with a rough count of `/art` sessions (art first for a mixed sub-step). The plan template adds "Art check", "Sessions" and "Art notes", and "Art only" wording for art-only sub-steps. The hand-off names the first session in the order. The skill's sections 4 to 6 are now 5 to 7.
+- **`/code`** treats a missing art asset as something the plan missed: it adds a suggested row and asks whether to carry on with a script-made placeholder or stop for `/art` (offered only when the recipe has a section for that kind). It stops on an art-only plan.
+- **`/review-fix-commit`** ticks a sub-step with art only when its art is finished and it's the last session in the plan's order, and leaves the plan `Approved` when `/art` comes after it. It and **`/quick-fix`** now stage by path, never everything, so they can't sweep up another session's uncommitted work.
+- **`/qa-docreview`,** at a gate, builds one contact sheet per group from the saved previews of assets kept since the last gate, has a subagent check them for one consistent look, and lists sketch and on-hold rows at the top of the report and in its summary. The report template adds "Art waiting on the owner" and the "art" finding type.
+- **`/talk`** and its guard allow edits to the asset list, with the owner's OK. **`/pre-pro`** says `/art` starts in Production, and may draft a recipe section from an art tool prototype, marked Draft.
+- **The Doc check** accepts the "Art in progress" line: each ID on it must be an open sub-step, and "Next sub-step" must point at the first open sub-step not on it. It also runs `art-list.ps1 -Check` when the project has an asset list.
+- **The License check** has a new optional setting, `ArtCreditFolders`. Inside those folders, an entry for a folder above them no longer counts, so a generated asset needs its own "Generated with ..." entry for its folder or file. Without it, a broad own-work entry could cover generated assets unseen.
+- The skills' descriptions no longer say "session 1 of 3" and the like, since a sub-step's sessions now come from its plan.
+
+### Added
+
+- `template/CLAUDE.template.md`: the "Art batch size" Kit setting, and an `/art` line under "Project additions to the commands".
+- `template/docs/DESIGN.md`: the roadmap's opening says each sub-step's plan gives its sessions, with `/art` when it needs art.
+- `template/dot-claude/kit-settings.psd1`: `ArtCreditFolders`, commented out.
+- **Game add-on:** rule 10 keeps AI art as a last resort but asks once per batch, with one `AI use:` line per `CREDITS.md` entry. A new `/art` line under "Project additions to the commands". `ART_BIBLE.md` says the art loop, R6 and the section 17 sign-off are for look work on the whole scene, while single assets from `/art` are judged on its contact sheet and make no golden shots; the art reviewer gets an "Asset previews" mode.
+- **Unreal add-on:** the `/plan-it` line lists script-made assets only, with art assets in the asset list; the Asset check line includes `/art`; section 5 explains `ArtCreditFolders` next to the own-work entry.
+- **Creative-content add-on:** a note that the doc check counts placeholders in asset list rows.
+- `tests/art/`: two sample asset list group files, a tiny image, sound and clip, and a contact sheet list. `tools/test-install.ps1` has new cases for both scripts, the Doc check's "Art in progress" rules and asset list check, `ArtCreditFolders`, the `/talk` guard, and an update that adds a new kit skill folder.
+
+### Manual steps
+
+An update brings the `/art` skill and its templates, the two scripts, and every kit-owned change above by itself. "Art batch size" works without an edit, since a missing setting means 10. `docs/art/` needs nothing: `/plan-it` or `/art` makes its files from the templates the first time a sub-step needs art.
+
+- Recommended: in `CLAUDE.md`, under "Kit settings", add `- **Art batch size:** 10 (a whole number, 1 or more)`.
+- Recommended: in `CLAUDE.md`, under "Project additions to the commands", add the `/art` bullet from the kit's `template/CLAUDE.template.md` ("None" until the project has extra steps).
+- Recommended, a change you make yourself (Claude doesn't edit `DESIGN.md`): in `docs/DESIGN.md`, change the roadmap line "Each sub-step is one Build-track cycle (`/plan-it` → `/code` → `/review-fix-commit`)." to "Each sub-step starts with `/plan-it`, and its plan gives the sessions that follow: `/code` → `/review-fix-commit`, with `/art` added when it needs art assets."
+- Optional: copy the commented `ArtCreditFolders` block from the kit's `template/dot-claude/kit-settings.psd1` into `.claude/kit-settings.psd1`.
+- With the game add-on, recommended: copy the new rule 10 from `addons/game/README.md` into "Project rules" in `CLAUDE.md`, unless the project has its own version, and add its `/art` bullet under "Project additions to the commands". In `docs/ART_BIBLE.md`, copy the new lines from the kit's `addons/game/files/docs/ART_BIBLE.md`: the paragraph on single assets after the art loop, rule R6, the opening of section 17, the last line of the rules file in Part D, and the art reviewer's "Asset previews" mode (also in `.claude/agents/art-reviewer.md`, if the project made one).
+- With the Unreal add-on, recommended: in `CLAUDE.md`, replace the `/plan-it` line that begins "For work that adds or changes assets, the plan lists each asset" with the new one from `addons/unreal/README.md`, and add `/art` to the Asset check line. Once the art recipe names the folders `/art` saves to, set `ArtCreditFolders` in `.claude/kit-settings.psd1` (section 5 of that README).
+
 ## 1.4.0 — 2026-12-07
 
 ### Kit-owned changes

@@ -39,7 +39,9 @@ Each layer catches what the one above it misses. Layers 3 to 5 do the heavy lift
 | 6 | **Art reviewer:** a subagent with its own context that sees only the bible, the rules, and the screenshots | `.claude/agents/art-reviewer.md` | The builder grading its own work |
 | 7 | **Decisions:** every art call {{OWNER}} makes, dated | `docs/DECISIONS.md` | Re-arguing settled choices |
 
-The loop for any art task: read the rules file, change tokens or assets (never one-off numbers), run the lint, render the test shots, compare them with the golden shots, run the reviewer, then {{OWNER}} looks. Only {{OWNER}} promotes a screenshot to golden.
+The loop for look work on the whole scene (lighting, post-processing, shaders, terrain materials, placement rules): read the rules file, change tokens or assets (never one-off numbers), run the lint, render the test shots, compare them with the golden shots, run the reviewer, then {{OWNER}} looks. Only {{OWNER}} promotes a screenshot to golden.
+
+Single assets made by `/art` (a prop, a texture, a sound) follow its own loop instead: the recipe's checks and the art lint on each asset, the reviewer's "Asset previews" mode (Part D), then {{OWNER}} keeps or redoes each one on the contact sheet. Keeping one makes no golden shot and no decision entry.
 
 ## Engine terms
 
@@ -321,7 +323,7 @@ The short list that goes into the art rules file. Each rule says what checks it,
 | R3 | Texture sizes and texel density stay within sections 7 and 15 | Always | Art lint (import scan) | OPEN |
 | R4 | Post-processing changes go in the shared profiles only | Always | Art lint (no per-scene overrides) | OPEN |
 | R5 | No banned colors or effects (sections 4, 5, 12) | Never | Art lint and reviewer | OPEN |
-| R6 | After any art change, render the test shots and compare them with the golden shots | Always | Stop hook or workflow step | OPEN |
+| R6 | After any change to the whole scene's look, render the test shots and compare them with the golden shots. Single assets from `/art` are judged on its contact sheet instead | Always | Stop hook or workflow step | OPEN |
 | R7 | Never replace a golden screenshot; only {{OWNER}} approves new ones | Never | Golden folder denied to Claude | OPEN |
 | R8 | Ask before changing anything LOCKED, with before and after shots | Ask first | Reviewer | OPEN |
 | R9 | Ask before building anything that depends on an OPEN row | Ask first | Reviewer | OPEN |
@@ -331,7 +333,7 @@ The short list that goes into the art rules file. Each rule says what checks it,
 
 ## 17. Art QA checklist and sign-off
 
-The art reviewer runs this on every art change and reports in this order. Any fail blocks the change until it's fixed or {{OWNER}} approves it.
+The art reviewer runs this on every change to the whole scene's look and reports in this order. Any fail blocks the change until it's fixed or {{OWNER}} approves it. Single assets made by `/art` don't go through this list: the reviewer pre-checks their previews in its "Asset previews" mode (Part D), and {{OWNER}}'s keep on the contact sheet is the sign-off.
 
 **Automatic checks, which must all pass first:**
 
@@ -378,7 +380,7 @@ paths:
 - Texture sizes: <from section 15>. Texel density: <from section 7>.
 - LOCKED rows in the bible: ask before changing. OPEN rows: ask before building on them.
 - Check docs/DECISIONS.md before changing any setting.
-- After an art change: run the art lint, render the art test shots, compare them with docs/art/golden/, and report the differences.
+- After a change to the whole scene's look: run the art lint, render the art test shots, compare them with docs/art/golden/, and report the differences. Single assets from /art: its contact sheet instead, and no golden shots.
 ```
 
 **2. Hooks and a locked golden folder:** in `.claude/settings.json`. The hook runs the art lint after every edit and engine tool call; the deny rule stops Claude from overwriting approved screenshots.
@@ -412,16 +414,25 @@ paths:
 ```markdown
 ---
 name: art-reviewer
-description: Reviews any art, lighting, shader, or material change against the art bible. Use after every art change, before reporting it done.
+description: Reviews art against the art bible: changes to the whole scene's look (lighting, shaders, materials), and asset previews from /art and the phase gate's contact sheets. Use after every scene look change, before reporting it done.
 tools: Read, Grep, Glob, Bash
 ---
-You are the art reviewer for <Project>. You did not make the change; judge it cold.
+You are the art reviewer for <Project>. You did not make the work; judge it cold.
+
+Scene changes (the default):
 
 1. Read docs/ART_BIBLE.md sections 2, 4, 5, 16, and 17, and the art entries in docs/DECISIONS.md.
 2. Run the art lint and report the result.
 3. Open each new test shot, its golden shot in docs/art/golden/, and the matching reference images.
 4. Fill the section 17 checklist. Rank problems by severity. Skip trivial points.
 5. Say plainly if it passes. Never approve a change to a LOCKED row; flag it for the owner.
+
+Asset previews (when the brief says so): you get numbered previews or contact sheets, each asset's name, kind and reference, and the checks to apply. Previews aren't scene changes, so don't render test shots or compare golden shots.
+
+1. Read docs/ART_BIBLE.md sections 2, 4, 5, and 16.
+2. Look at each preview. Report obvious failures by number, in words: the wrong object, a broken shape, colors off the palette, stray text, logos or real brands, or a poor match with its reference.
+3. For a phase gate's sheets, also check that the assets share one look: the palette, materials, scale and consistency points of section 17.
+4. Say plainly which pass. Skip trivial points.
 ```
 
 **4. What the art lint can check** (pick what fits, and add more as rules get broken):

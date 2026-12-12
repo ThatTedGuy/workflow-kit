@@ -1,6 +1,6 @@
 ---
 name: qa-docreview
-description: Quality track, session 1 of 3. Checks code and docs for drift from DESIGN.md, tests the build when the focus needs it, reviews the whole codebase's health at phase gates, and writes a findings report to docs/qa/. Changes no code. Run at every phase gate and whenever bugs or doc drift pile up.
+description: Quality track, the first session. Checks code and docs for drift from DESIGN.md, tests the build when the focus needs it, reviews the whole codebase's health at phase gates, and writes a findings report to docs/qa/. Changes no code. Run at every phase gate and whenever bugs or doc drift pile up.
 argument-hint: "[focus, e.g. 'Phase 1 gate', 'code health' or 'login'; blank = everything built so far]"
 disable-model-invocation: true
 ---
@@ -18,7 +18,8 @@ Run the Doc check from the "Checks" table in CLAUDE.md. If it says `none`, check
 - Every doc in the doc map in RULES.md and under "Project docs" in CLAUDE.md exists.
 - `ROADMAP_STATUS.md` lists the same steps, sub-steps, and phase gates as the roadmap in `DESIGN.md`, in the same order.
 - Every step in `DESIGN.md` has a "Done when" line.
-- No step or gate is ticked while work under it is open, and "Next sub-step" points at the first open one.
+- No step or gate is ticked while work under it is open, and "Next sub-step" points at the first open one that isn't on the "Art in progress" line. Every sub-step on that line is open.
+- The asset list, if the project has one, passes `.claude/kit/tools/art-list.ps1 -Check`.
 - Every idea in `AFTER_V1.md` is also in the parking lot in `DESIGN.md`. List the missing ones for the owner.
 - The count of each placeholder kind, such as `TODO-CONTENT`, by file (the doc check reports them).
 
@@ -93,6 +94,12 @@ Mark each condition in the gate line PASS, FAIL, or "the owner verifies", with t
 
 Suggest at most three changes to the workflow (the session commands, `RULES.md`, `CLAUDE.md`, or the templates), each with the evidence behind it. These are for the owner to approve, so they go under "For the owner", never straight into the files.
 
+**Art,** for a project with an asset list. This session changes no rows: it only reports.
+
+- **Contact sheets:** list the rows kept since the last gate with `.claude/kit/tools/art-list.ps1 -Status kept` (their Kept dates are after the last gate report's date). Build one sheet per group from their saved previews, with `.claude/kit/tools/contact-sheet.ps1`, into the scratch folder the recipe names (or `.art-scratch/`). Nothing is rendered again. A kept asset with no saved preview is a finding.
+- **Consistency:** a subagent with its own context checks the sheets against the project's art QA list, if it has one, or else for one consistent look across the groups. Use the project's art reviewer in its "Asset previews" mode, if it has one. It sees only the sheets, the rows' names and references, and the list. Each failure is a finding of type "art", owned by Claude: `/art <report name>` fixes it, not `/code`.
+- **Sketches and on-hold rows** (`-Status sketch` and `-Status 'on hold'`) are listed, not failed, but put in front of the owner: at the top of the report under "Art waiting on the owner", and in the chat summary, each with a count and every row's name.
+
 ## 6. Write the report
 
 Save it to `docs/qa/<YYYY-MM-DD>-<focus-slug>.md`, following [report-template.md](report-template.md). Give each finding:
@@ -110,7 +117,8 @@ Tell the owner, in plain language:
 
 - The top findings.
 - At a gate or a code health review, the code health verdict.
+- At a gate with art: the count and names of sketch and on-hold rows, from "Art waiting on the owner".
 - Anything blocking.
 - The items only the owner can do: design doc changes, creative content, hands-on testing, and approvals.
 
-Next, `/code <report name>` fixes Claude's items, then `/review-fix-commit` commits them.
+Next, `/code <report name>` fixes Claude's items, then `/review-fix-commit` commits them. Art findings go to `/art <report name>`, which commits its own fixes.

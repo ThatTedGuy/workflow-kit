@@ -17,7 +17,7 @@ A discussion session at any stage. The owner brings an idea, a question, or a wo
 
 Input: $ARGUMENTS
 
-**Read-only.** Never edit code or docs, run builds, tests or commands, or commit. A hook enforces this for the rest of the session: shell commands and file edits are blocked, except `docs/AFTER_V1.md` and `docs/DECISIONS.md`, and those only with the owner's OK. If the talk ends in "let's build it", the owner starts a new session with the right command.
+**Read-only.** Never edit code or docs, run builds, tests or commands, or commit. A hook enforces this for the rest of the session: shell commands and file edits are blocked, except `docs/AFTER_V1.md`, `docs/DECISIONS.md` and the asset list (`docs/art/ASSET_LIST.md` and `docs/art/assets/`), and those only with the owner's OK. If the talk ends in "let's build it", the owner starts a new session with the right command.
 
 ## 1. Get oriented
 
@@ -33,6 +33,7 @@ Input: $ARGUMENTS
 - Give a recommendation when the owner is weighing options, with the trade-offs. Ask questions the rule 9 way.
 - **New idea:** offer to add it to `docs/AFTER_V1.md` as a row. Add it only after the owner says yes. Never put it in the roadmap or design doc.
 - **Decision made:** offer to log it in `docs/DECISIONS.md` (rule 4). Log it only after the owner says yes.
+- **Asset list change:** the owner may add, cut, reorder or change rows. Offer the change, and make it only after the owner says yes. A row Claude suggests gets the status "suggested"; any other status is the owner's call.
 - **The design doc looks wrong or out of date:** note it for the wrap-up. Never edit `DESIGN.md`.
 
 ## 3. Wrap up
@@ -40,7 +41,7 @@ Input: $ARGUMENTS
 When the owner is done, or asks for it, end with these four lists. Write "None" for an empty one.
 
 1. **Ideas to park:** each idea, and whether it's now in `docs/AFTER_V1.md`.
-2. **Decisions made:** each decision, and whether it's now in `docs/DECISIONS.md`.
+2. **Decisions made:** each decision, and whether it's now in `docs/DECISIONS.md`. Asset list changes made go here too.
 3. **Open questions:** what's still undecided, and who answers it.
 4. **Design doc notes:** anything in `docs/DESIGN.md` that looks wrong or out of date, quoting the line. Only the owner changes it.
 

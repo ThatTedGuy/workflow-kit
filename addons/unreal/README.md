@@ -22,9 +22,9 @@ In "Kit settings", the "Add-ons" line lists `unreal`.
 
 - **`/plan-it`, extra reading:**
 
-  > - For work that adds or changes assets, the plan lists each asset, how it gets made (an editor Python script, or the owner's click steps), and its name under the asset naming rules in `docs/CODE_STANDARDS.md`. A new feature names the Game Feature plugin it lives in.
+  > - For work that adds or changes assets made by script or by click steps, such as levels, Blueprints and data assets, the plan lists each one, how it gets made (an editor Python script, or the owner's click steps), and its name under the asset naming rules in `docs/CODE_STANDARDS.md`. Art assets judged by eye go in the asset list instead: the plan names its slice of rows, and each row's name follows the same naming rules. A new feature names the Game Feature plugin it lives in.
 
-- **`/code`, `/review-fix-commit`, and `/quick-fix`:**
+- **`/code`, `/review-fix-commit`, `/quick-fix`, and `/art`:**
 
   > - Run the Asset check when `.uasset` or `.umap` files changed.
 
@@ -142,6 +142,7 @@ Every `.uasset` and `.umap` counts as an asset, and the license check treats any
 ```
 
 - The two `__External...__` folders hold the files One File Per Actor saves for the project's own levels (section 2). Check this: confirm the folder names after saving the first level.
+- **Generated art.** The entry also covers what `/art` saves in these folders, so a generated asset there would pass with no "Generated with" entry. Once the art recipe names the folders `/art` saves to, list them as `ArtCreditFolders` in `.claude/kit-settings.psd1`, such as `ArtCreditFolders = @('Content/<ProjectName>/Generated/')`. Inside them, this entry no longer counts: each needs an entry for its folder or files.
 - **Keep outside files out of these folders.** The entry covers everything in them, so a third-party asset copied in would pass unseen. Outside content packs go in their own folder under `Content/`, such as `Content/<PackName>/`, and outside plugins in `Plugins/<PluginName>/`, each with its own entry.
 - **Why not change the vendor folders instead:** taking `plugins` off the vendor folder list would let every outside plugin pass with no entry.
 - **Epic's content:** Lyra, Epic's sample game, shows the patterns in section 2 well. Copy its patterns, not its code or content. Lyra, Fab content, and Epic's samples and Starter Content come under Epic's own license terms, which aren't on rule 6's list, so using any of them needs the owner's OK first and its own `CREDITS.md` entry.

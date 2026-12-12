@@ -1,4 +1,4 @@
-# Shared by check-credits.ps1, check-docs.ps1, and check-code.ps1, which dot-source it. Finds the
+# Shared by check-credits.ps1, check-docs.ps1, check-code.ps1, and art-list.ps1, which dot-source it. Finds the
 # project root and reads the project's settings from .claude/kit-settings.psd1.
 
 # Every setting any check reads, so a typo in the settings file is caught
@@ -6,9 +6,12 @@
 # ExtraAssetExtensions, that adds to the default instead of replacing it.
 $KitScalarSettings = @('Owner', 'SubStepPattern', 'StepWord', 'StepPattern', 'GateWord',
     'GatePattern', 'GateOfStepPattern', 'MaxFileLines', 'MaxFunctionLines', 'MaxLineLength', 'MinDuplicateLines')
-$KitListSettings = @('AssetExtensions', 'JsonPackageFiles', 'BuiltInPackages', 'VendorFolders', 'RequiredDocs',
+$KitListSettings = @('AssetExtensions', 'JsonPackageFiles', 'BuiltInPackages', 'VendorFolders', 'ArtCreditFolders', 'RequiredDocs',
     'PlaceholderKinds', 'PlaceholderSkip', 'DesignMarkerSkip', 'TextExtensions', 'CodeExtensions', 'CodeSkip',
     'CodeLimitExceptions')
+
+# The default roadmap sub-step ID, such as 1.2.3. check-docs.ps1 and art-list.ps1 both read it.
+$DefaultSubStepPattern = '\d+\.\d+\.\d+'
 
 # The project root is the first folder above the scripts that holds .claude/kit/.
 # Paths use / so they work on every system.

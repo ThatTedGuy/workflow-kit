@@ -18,7 +18,10 @@
     the JsonPackageFiles setting.
 
     An entry covers a file when its "- Files:" line lists the file's path,
-    or a folder path ending in "/" that contains it. An entry covers a
+    or a folder path ending in "/" that contains it. Inside a folder named in
+    the ArtCreditFolders setting, such as the folder /art saves generated assets
+    to, an entry for a folder above it no longer counts: only an entry for that
+    folder, a folder inside it, or the file itself. An entry covers a
     package when its "- Package:" line lists the package name. Example
     entries inside ``` code fences are ignored.
 
@@ -92,6 +95,12 @@ $defaults.BuiltInPackages = @()
 # Any file inside a folder with one of these names counts as third-party.
 $defaults.VendorFolders = @('addons', 'vendor', 'third_party', 'thirdparty', 'external', 'plugins')
 
+# Art folders, by path from the project root, where a broad entry for a folder
+# above them doesn't count, so every generated asset needs its own "Generated
+# with ..." entry for its folder or file. For example, an own-work entry for the
+# whole content folder would otherwise cover what /art saves inside it.
+$defaults.ArtCreditFolders = @()
+
 $settings = Read-KitSettings $root $defaults 'License check'
 if ($null -eq $settings) { exit 1 }
 $Owner = $settings.Owner
@@ -99,6 +108,7 @@ $AssetExtensions = $settings.AssetExtensions
 $JsonPackageFiles = @($settings.JsonPackageFiles | ForEach-Object { $_.Trim().Replace('\', '/') })
 $BuiltInPackages = $settings.BuiltInPackages
 $VendorFolders = $settings.VendorFolders
+$ArtCreditFolders = @($settings.ArtCreditFolders | ForEach-Object { $_.Trim().Replace('\', '/').TrimEnd('/') + '/' })
 
 # --- Helpers -----------------------------------------------------------------
 
@@ -166,10 +176,19 @@ function Get-PackageNames([string]$kind, [string[]]$lines, [string]$fullPath) {
     return @($names | Where-Object { $n = $_; -not @($BuiltInPackages | Where-Object { $_ -and $n.StartsWith($_) }).Count })
 }
 
+# The longest ArtCreditFolders entry that holds the file, or $null.
+function Get-ArtFolder([string]$file) {
+    $hits = @($ArtCreditFolders | Where-Object { $file.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
+    return $hits | Sort-Object Length -Descending | Select-Object -First 1
+}
+
 function Test-Covered([string]$file) {
+    $artFolder = Get-ArtFolder $file
     foreach ($c in $script:coveredPaths) {
         if ($c.EndsWith('/')) {
-            if ($file.StartsWith($c, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+            # Both are folders holding the file, so the longer one is inside the other.
+            $broad = $artFolder -and $c.Length -lt $artFolder.Length
+            if ($file.StartsWith($c, [StringComparison]::OrdinalIgnoreCase) -and -not $broad) { return $true }
         } elseif ($file.Equals($c, [StringComparison]::OrdinalIgnoreCase)) {
             return $true
         }
@@ -255,7 +274,9 @@ foreach ($f in $files) {
     foreach ($d in $folders) { if ($VendorFolders -contains $d) { $isVendored = $true } }
 
     if (($isAsset -or $isVendored) -and -not (Test-Covered $f)) {
-        $kind = if ($isVendored) { 'inside a vendor folder' } else { 'asset file' }
+        $kind = if ($isVendored) { 'inside a vendor folder' }
+                elseif (Get-ArtFolder $f) { "asset file in art folder $(Get-ArtFolder $f): name that folder or the file" }
+                else { 'asset file' }
         $missingFiles += [pscustomobject]@{ Path = $f; Kind = $kind }
     }
 

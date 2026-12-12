@@ -1,6 +1,6 @@
 ---
 name: review-fix-commit
-description: Build track and quality track, session 3 of 3. Reviews the uncommitted work against its plan or QA report, fixes problems, runs the blocking license check, updates the roadmap and decision log, then commits.
+description: Build track and quality track, the last session. Reviews the uncommitted work against its plan or QA report, fixes problems, runs the blocking license check, updates the roadmap and decision log, then commits.
 argument-hint: "[sub-step id or QA report name; blank = the work in progress]"
 disable-model-invocation: true
 ---
@@ -13,9 +13,9 @@ Input: $ARGUMENTS
 
 ## 1. Gather the work
 
-- Run `git status` and `git diff`, and include new files.
+- Run `git status` and `git diff`. The work is the files its plan or report names (the plan's Files table, "Coding notes", "Fixes made") and the new files that belong to it. Leave other uncommitted files alone: another session, such as `/art`, may be working side by side.
 - Open the plan in `docs/plans/` or the report in `docs/qa/` that the work came from.
-- If there is nothing to commit, say so and stop.
+- If there is nothing to commit, say so and stop. An art-only plan has no work for this session, since `/art` commits its own: say so and stop.
 - If the plan has build parts and "Coding notes" doesn't mark them all done, say which are left and stop. The next session is `/code` for the next part.
 - Read only what the review needs (RULES.md, "Token use"): the diff, the plan, and the code around the changes.
 
@@ -83,18 +83,20 @@ Run the License check from the "Checks" table in CLAUDE.md. If it says `none`, c
 ## 6. Update the docs (same commit as the work)
 
 - **`docs/ROADMAP_STATUS.md`:**
-  - Tick each finished sub-step `[x]`, and update the "Next sub-step" line. Any note on it is one or two lines that name the plan, not a retelling of it (RULES.md rule 5).
+  - Tick each finished sub-step `[x]`, and update the "Next sub-step" line to the first open sub-step that isn't on the "Art in progress" line.
+  - **A sub-step with art** is finished only when its art is too: the helper's `.claude/kit/tools/art-list.ps1 -Summary <id>` says "Art finished: yes". Tick only if it does and this is the last session in the plan's "Sessions". If the art isn't finished, don't tick: say what's left, and that the next session is `/art <id>`.
+  - Any note on it is one or two lines that name the plan, not a retelling of it (RULES.md rule 5).
   - Each fact goes in its one home (RULES.md, "Each fact in one home"): the review's decisions in `DECISIONS.md`, how systems are built and connected in `docs/ARCHITECTURE.md` (with a fix log entry for each round of fixes), a system's changes in its reference doc, and what each check showed in the plan's "Review notes". Leave older notes as they are.
   - Tick a step's "Done when" line only once it is true. If the owner has to verify it, leave it open, add a dated note, and say so.
 - **`docs/ARCHITECTURE.md`, system cards:** move the plan's "Systems" into it: a systems index row and a card for each new system, and the changes to each changed card, all updated to match what was built. If what was built differs from the approved card in its job or its boundaries, that's a finding for the owner, not a quiet update: ask before committing. A project without the doc skips this.
 - **`docs/LESSONS.md`,** if the project has it: add a lesson when the review found a problem likely to come back: one fixed twice, one the reviews keep finding, or one that cost a lot of time. For QA fixes, also add the lessons the report proposed. Follow the doc's entry format, with a "Stale when" line, and don't write one that only restates a rule in `docs/CODE_STANDARDS.md`. Drop or promote lessons only as a QA report's gate review lists, with the owner's OK.
 - **`docs/DECISIONS.md`:** add an entry for each decision made (date, decision, reason, rejected options, who decided). Read only the last few entries, then add yours at the bottom.
-- **The plan or QA report:** fill in "Review notes" and set its status to `Done`.
-- **Doc check:** run the Doc check from the "Checks" table in CLAUDE.md and fix any problems it lists. If it says `none`, check by hand that `ROADMAP_STATUS.md` matches the roadmap in `DESIGN.md` and that "Next sub-step" points at the first open one.
+- **The plan or QA report:** fill in "Review notes" and set its status to `Done`. For a plan whose "Sessions" puts `/art` after this session, such as one that builds the recipe, leave it `Approved`: the session that ticks the sub-step sets `Done`.
+- **Doc check:** run the Doc check from the "Checks" table in CLAUDE.md and fix any problems it lists. If it says `none`, check by hand that `ROADMAP_STATUS.md` matches the roadmap in `DESIGN.md` and that "Next sub-step" points at the first open one not on the "Art in progress" line.
 
 ## 7. Commit
 
-- Stage the work and its doc updates together.
+- Stage the work and its doc updates together, by path: the files from section 1 and the docs this session updated. Never `git add -A` or `git add .`, which could sweep up another session's uncommitted work.
 - Commit message:
   - Subject: `<sub-step id>: <what changed>`. For QA fixes, use `QA <report date>: <what changed>`.
   - Body: a few plain-language lines.

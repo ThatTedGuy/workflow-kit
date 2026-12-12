@@ -4,6 +4,13 @@
 **Reviewed:** <what was checked>
 **Commit:** <commit hash>
 
+## Art waiting on the owner
+
+Only at a gate, for a project with an asset list (`/qa-docreview` section 5). Listed, not failed.
+
+- **Sketches:** <count>: <every row's name>
+- **On hold:** <count>: <every row's name>
+
 ## Summary
 
 Two or three plain sentences on overall health, and anything blocking.
@@ -29,9 +36,9 @@ Only at a gate, or when the focus is "code health" (`/qa-docreview` section 4).
 | ID | Type | Severity | Where | What is wrong | Suggested fix | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
 
-- Type: bug, drift, doc gap, scope, license, performance, or code health.
+- Type: bug, drift, doc gap, scope, license, performance, code health, or art.
 - Severity: blocker, major, or minor.
-- Owner: Claude or the owner.
+- Owner: Claude or the owner. Art findings are fixed by `/art <this report>`, not `/code`.
 
 ## Lessons
 
@@ -44,6 +51,8 @@ Only for gate reviews.
 | Gate condition | Result | Evidence |
 | --- | --- | --- |
 | Code health: no blocker or major code health finding open, or each accepted as tech debt | | |
+
+Art, for a project with an asset list: the contact sheets built (one per group, with paths) and what the consistency check found. Its findings go in the table above.
 
 ## Workflow review
 
@@ -62,7 +71,7 @@ Items only the owner can do: changes to the design doc, creative content, hands-
 
 ## Fixes made
 
-Filled in by `/code`.
+Filled in by `/code`, and by `/art` for art findings.
 
 ## Review notes
 

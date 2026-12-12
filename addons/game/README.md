@@ -35,7 +35,7 @@ In "Kit settings", the "Add-ons" line lists `game`.
 **Under "Project rules",** replace the creative-content add-on's rule 7 line with the first rule below, and add the second:
 
 > - **Rule 7, for lore:** the owner owns the lore. Use clearly marked placeholders such as `TODO-LORE: name of nation A` for names and story text, and never invent canon. In-game text, such as UI labels, tooltips, item descriptions, and tutorial text, uses `TODO-TEXT: what it is`, or the exact words the owner gives. Debug-only text that never ships is fine.
-> - **Rule 10, new: AI-generated content only as a last resort, and only for art and sound.** Claude writes code, shaders, tests, tools, data, tuning numbers, and internal docs. Everything players see or hear is made by people or comes from properly licensed sources (rule 6), with one exception: art and sound (models, textures, UI art, sound effects, ambience, and music) may be AI-generated when no free option can be found. Claude first searches CC0 and creditable sources, then shows the owner what it found and asks before making anything, every time (rule 9). Each AI-generated asset's `CREDITS.md` entry says "Generated with <tool>", and an `AI use:` line says where Claude looked and when the owner approved it. Stores such as Steam need an AI disclosure for these, and `CREDITS.md` is the list for it. Text, voices, and lore are always made by people.
+> - **Rule 10, new: AI-generated content only as a last resort, and only for art and sound.** Claude writes code, shaders, tests, tools, data, tuning numbers, and internal docs. Everything players see or hear is made by people or comes from properly licensed sources (rule 6), with one exception: art and sound (models, textures, UI art, sound effects, ambience, and music) may be AI-generated when no free option can be found. Claude first searches CC0 and creditable sources, then shows the owner what it found and asks before making anything, every time (rule 9). For a batch, such as an `/art` session, that's one question for the whole batch, not one per asset. Each `CREDITS.md` entry for AI-generated assets (one entry can cover a folder or a batch) says "Generated with <tools>", and has one `AI use:` line saying where Claude looked and when the owner approved it. Stores such as Steam need an AI disclosure for these, and `CREDITS.md` is the list for it. Text, voices, and lore are always made by people.
 
 **Under "Placeholder kinds",** replace the `TODO-CONTENT` line with:
 
@@ -70,6 +70,11 @@ In "Kit settings", the "Add-ons" line lists `game`.
   > - For work that costs frame time or memory, such as rendering, physics, or simulation, read `docs/PERFORMANCE.md` for the budget it must fit.
   > - For work on what the world looks like, read the matching sections and the hard rules in `docs/ART_BIBLE.md`. For UI work, the same in `docs/UI_GUIDE.md`. If the work needs a value still marked OPEN, add an open question asking the owner to set it.
   > - **Lore needed:** read the "When lore is needed" table in `docs/LORE_BIBLE.md`. If it lists this sub-step and the entry is still `TODO-LORE`, add an open question asking the owner for it, with keeping the placeholder for now as one option. Never suggest names or story text as options (rule 7); research-backed facts are fine.
+
+- **`/art`, extra steps:**
+
+  > - Before a batch, read the hard rules (section 16) of `docs/ART_BIBLE.md` and the sections the recipe points to. Ask before building on an OPEN row.
+  > - Once they're set up (Part D), the art lint is the asset check, and the art reviewer pre-checks the previews in its "Asset previews" mode.
 
 - **`/qa-docreview`, extra QA:**
 

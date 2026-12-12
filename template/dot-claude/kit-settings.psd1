@@ -1,6 +1,6 @@
 # Settings for the kit's checks in .claude/kit/tools/: check-credits.ps1,
-# check-docs.ps1, and check-code.ps1. This file belongs to the project: kit
-# updates never change it.
+# check-docs.ps1, and check-code.ps1 (art-list.ps1 reads the roadmap IDs too).
+# This file belongs to the project: kit updates never change it.
 #
 # Every setting is optional, and one that's left out uses its built-in default.
 # A setting replaces its default. Each list setting also has an Extra twin, such
@@ -35,6 +35,11 @@
     # Any file inside a folder with one of these names counts as third-party.
     # Default: @('addons', 'vendor', 'third_party', 'thirdparty', 'external', 'plugins')
     # ExtraVendorFolders = @()
+
+    # Folders /art saves generated assets to. Inside them, an entry for a folder
+    # above (such as an own-work entry for the whole content folder) doesn't count:
+    # each needs an entry naming its art folder or the file. Default: @()
+    # ArtCreditFolders = @('Content/Game/Props/Generated/')
 
     # --- Doc check (check-docs.ps1) -------------------------------------------------
 

@@ -16,6 +16,7 @@ How the kit's rules and commands behave here (see "Kit settings" in `RULES.md`).
 - **Explanation level:** {{EXPLANATION_LEVEL}} (`beginner` or `experienced`)
 - **Token use:** {{TOKEN_USE}} (`strict` or `normal`)
 - **Multiple-choice questions:** {{MULTIPLE_CHOICE}} (`on` or `off`)
+- **Art batch size:** 10 (a whole number, 1 or more)
 - **Add-ons:** {{ADDONS}}. Each one's changes are in this file; its README is in the kit's `addons/` folder.
 
 ## Where things stand
@@ -58,6 +59,7 @@ Extra steps the session commands follow in this project. Add a bullet under a co
 - **`/pre-pro`, design items:** None.
 - **`/plan-it`, extra reading:** None. For example, a performance budget, an API spec, or research notes, and when to read each.
 - **`/qa-docreview`, extra QA:** None. For example, performance limits or a test checklist.
+- **`/art`, extra steps:** None. For example, a naming rule for asset files, or a step to run before each batch.
 
 ## Checks
 
