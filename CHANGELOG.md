@@ -2,12 +2,12 @@
 
 One entry per kit version. `tools/install.ps1 -Update` prints every entry newer than the project's version.
 
-- **Kit-owned changes:** what an update replaces: `.agents/kit/`, the kit's own skills, and the kit rules block in `AGENTS.md` (before Unreleased: `.claude/kit/` and the skills).
-- **Manual steps:** changes the owner makes by hand in project-owned files (the rest of `AGENTS.md`, `.agents/kit-settings.psd1`, `docs/`; before Unreleased: `CLAUDE.md` and `.claude/kit-settings.psd1`). Update lists them and never makes them.
+- **Kit-owned changes:** what an update replaces: `.agents/kit/`, the kit's own skills, and the kit rules block in `AGENTS.md` (before 2.0.0: `.claude/kit/` and the skills).
+- **Manual steps:** changes the owner makes by hand in project-owned files (the rest of `AGENTS.md`, `.agents/kit-settings.psd1`, `docs/`; before 2.0.0: `CLAUDE.md` and `.claude/kit-settings.psd1`). Update lists them and never makes them.
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
-## Unreleased
+## 2.0.0 — 2026-12-14
 
 The kit now works with any AI coding agent: Claude Code, Codex, Gemini CLI, Antigravity, and opencode, including several on one project at once, each in its own worktree. Required manual steps, so this is a major version.
 
