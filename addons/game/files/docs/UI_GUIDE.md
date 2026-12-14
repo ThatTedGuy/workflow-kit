@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}} UI guide
 
-How the game's interface looks and behaves, down to rules a check can enforce. Claude drafts this doc and keeps it current as the UI is built. {{OWNER}} approves anything marked LOCKED and any change to a LOCKED value, and each such change is logged in `docs/DECISIONS.md`. Which screens exist and what each one shows lives in `docs/DESIGN.md` ("Core systems design"). The world palette and materials the UI borrows live in `docs/ART_BIBLE.md`.
+How the game's interface looks and behaves, down to rules a check can enforce. The agent drafts this doc and keeps it current as the UI is built. {{OWNER}} approves anything marked LOCKED and any change to a LOCKED value, and each such change is logged in `docs/DECISIONS.md`. Which screens exist and what each one shows lives in `docs/DESIGN.md` ("Core systems design"). The world palette and materials the UI borrows live in `docs/ART_BIBLE.md`.
 
 ## Contents
 
@@ -286,20 +286,19 @@ One copy per screen listed in `docs/DESIGN.md`, added when the screen is built.
 | UR4 | Gaps only from the spacing scale (section 5) | Always | UI lint | OPEN |
 | UR5 | Every interactive component has all its states (section 9) | Always | UI test screen and reviewer | OPEN |
 | UR6 | After any UI change, screenshot the UI test screen and the changed screens at every test resolution and compare them to the approved shots | Always | Workflow step | OPEN |
-| UR7 | Never replace an approved screenshot; only {{OWNER}} approves new ones | Never | Locked folder: a deny rule on `ui/golden/**`, like the art bible's golden-shot rule | OPEN |
+| UR7 | Never replace an approved screenshot; only {{OWNER}} approves new ones | Never | Git pre-commit check: `ui/golden` is on the golden folder list in the art bible's Part D | OPEN |
 | UR8 | No placeholder text shown to the player at release. During development, `TODO-TEXT` placeholders are expected, and only {{OWNER}}'s words replace them | Never, at release | UI lint (text scan of release builds) | OPEN |
 | UR9 | Ask before changing anything marked LOCKED | Ask first | Reviewer | OPEN |
 
 Add rows for the project's own rules. The UI lint is a script the project writes. If the engine saves UI assets as binary (Unreal's Widget Blueprints, for example), those checks run inside the engine.
 
-The project can add its LOCKED rules to a rule file that loads whenever a session touches UI files. An example `.claude/rules/ui.md`:
+The project can put its LOCKED rules in a short rules file, `docs/UI_RULES.md`. Agents don't load it on their own, so add this line to "Project rules" in `AGENTS.md`:
+
+> - **UI rules:** before touching UI files (`<UI root>`), read `docs/UI_RULES.md`.
+
+An example `docs/UI_RULES.md`:
 
 ```markdown
----
-paths:
-  - "<UI root>/**"
----
-
 # UI rules (from docs/UI_GUIDE.md, section 17)
 
 - UR1: every UI color, size, spacing, and duration comes from <UI root>/UITokens.

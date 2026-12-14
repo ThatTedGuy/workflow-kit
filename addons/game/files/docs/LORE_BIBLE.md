@@ -1,8 +1,8 @@
 # {{PROJECT_NAME}} Lore Bible
 
-**{{OWNER}} owns this file.** Claude never invents canon. When code or UI needs a name or story text before {{OWNER}} has written it, Claude uses a `TODO-LORE` placeholder that says what is needed, for example `TODO-LORE: name of nation A`.
+**{{OWNER}} owns this file.** The agent never invents canon. When code or UI needs a name or story text before {{OWNER}} has written it, the agent uses a `TODO-LORE` placeholder that says what is needed, for example `TODO-LORE: name of nation A`.
 
-Every prompt below is for {{OWNER}}. Skip the sections the project doesn't need. Claude may check new content against this file, flag contradictions, and research real-world facts with sources, but it doesn't fill the slots. Questions Claude raises go in `docs/preprod/QUESTIONS.md`, and changes to settled canon are logged in `docs/DECISIONS.md`.
+Every prompt below is for {{OWNER}}. Skip the sections the project doesn't need. The agent may check new content against this file, flag contradictions, and research real-world facts with sources, but it doesn't fill the slots. Questions the agent raises go in `docs/preprod/QUESTIONS.md`, and changes to settled canon are logged in `docs/DECISIONS.md`.
 
 TODO-DESIGN: name the roadmap step where {{OWNER}} finalizes this file, and the step that then replaces every TODO-LORE in the game.
 
@@ -198,7 +198,7 @@ TODO-LORE
 
 ## Consistency checklist
 
-Before new lore or world text goes in, {{OWNER}} or Claude checks it against this file. Claude reports what fails and doesn't rewrite it.
+Before new lore or world text goes in, {{OWNER}} or the agent checks it against this file. The agent reports what fails and doesn't rewrite it.
 
 - [ ] Fits the lore pillars and tone.
 - [ ] Breaks no hard rule, and power systems stay inside their limits.

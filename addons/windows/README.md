@@ -4,11 +4,11 @@ For a project on Windows that runs the kit's scripts in Windows PowerShell 5.1, 
 
 **Needs** Git for Windows, which brings Git Bash: Claude Code runs the kit's hooks (`/talk`'s guard, and the Git pre-commit hook) in it.
 
-Pick it when installing (`/setup`, or `-AddOns windows`). `/setup` makes the changes below. By hand, or for a project installed without it, ask Claude in the project: "Apply the Windows add-on, following `addons/windows/README.md` in the kit."
+Pick it when installing (`/setup`, or `-AddOns windows`). `/setup` makes the changes below. By hand, or for a project installed without it, ask the agent in the project: "Apply the Windows add-on, following `addons/windows/README.md` in the kit."
 
-It changes only `CLAUDE.md`, which the project owns. The kit's hooks already fall back to Windows PowerShell when `pwsh` isn't there.
+It changes only `AGENTS.md`, which the project owns. The kit's hooks already fall back to Windows PowerShell when `pwsh` isn't there.
 
-## Change `CLAUDE.md`
+## Change `AGENTS.md`
 
 In "Kit settings", the "Add-ons" line lists `windows`.
 

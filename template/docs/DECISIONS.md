@@ -9,7 +9,7 @@ Format:
 - Decision: what was decided
 - Reason: why
 - Rejected: the other options and why not
-- Decided by: {{OWNER}} / Claude (with {{OWNER}}'s OK)
+- Decided by: {{OWNER}} / the agent (with {{OWNER}}'s OK)
 ```
 
 ---

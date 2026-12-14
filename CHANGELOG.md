@@ -2,10 +2,47 @@
 
 One entry per kit version. `tools/install.ps1 -Update` prints every entry newer than the project's version.
 
-- **Kit-owned changes:** files an update replaces: `.claude/kit/` and the kit's own skills.
-- **Manual steps:** changes the owner makes by hand in project-owned files (`CLAUDE.md`, `.claude/kit-settings.psd1`, `docs/`). Update lists them and never makes them.
+- **Kit-owned changes:** what an update replaces: `.agents/kit/`, the kit's own skills, and the kit rules block in `AGENTS.md` (before Unreleased: `.claude/kit/` and the skills).
+- **Manual steps:** changes the owner makes by hand in project-owned files (the rest of `AGENTS.md`, `.agents/kit-settings.psd1`, `docs/`; before Unreleased: `CLAUDE.md` and `.claude/kit-settings.psd1`). Update lists them and never makes them.
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
+
+## Unreleased
+
+The kit now works with any AI coding agent: Claude Code, Codex, Gemini CLI, Antigravity, and opencode, including several on one project at once, each in its own worktree. Required manual steps, so this is a major version.
+
+### Kit-owned changes
+
+- **The kit rules live inside `AGENTS.md`,** between two `kit-rules` marker lines, so every agent loads them with the project's own rules. Install fills the block and an update replaces it; the rest of `AGENTS.md` is project-owned. An update stops, changing nothing, if the markers are missing. `.claude/kit/RULES.md` is gone.
+- **Neutral folders:** `.claude/kit/` moved to `.agents/kit/`. The kit's skills install to `.agents/skills/`, which Codex, Gemini CLI, Antigravity and opencode read, and an identical copy goes to `.claude/skills/` for Claude Code. An update replaces both.
+- **The kit rules:**
+  - Say "the agent" instead of "Claude" throughout, as do the skills, docs and add-ons.
+  - Rule 9 and the "Multiple-choice questions" setting use the tool's own question tool, and ask in chat where there's none (Codex outside Plan mode).
+  - New in "Also": "Several agents at once" (one worktree each, rule 1 still applies, and how to settle the expected conflict on the "Next sub-step" line) and "Subagents" (use the tool's subagent feature, or hand the brief to a fresh session).
+  - New paragraph, "Calling a command": how each tool calls a skill, what to do when the owner asks for one in plain words, and that unfilled `$ARGUMENTS` means whatever the owner typed with the command.
+  - The doc map lists `AGENTS.md`, `CLAUDE.md`, `.gemini/settings.json`, and both skill folders.
+- **`/talk`'s guard** (`talk-guard.ps1`) has a neutral form any harness or tool hook can call: `-Action shell|edit|read`, `-Path`, `-Root`, with exit 0 to allow and 2 to block. Claude Code's hook input still works, and `/talk` still registers it.
+- **`/qa-docreview`** points its independent review at the "Subagents" rule. **`/art`'s** image pre-check runs in the same session where the tool can't start a subagent.
+- **The Doc check** fails an `AGENTS.md` longer than Codex reads (new setting `AgentsFileMaxBytes`, default 32768). The Code and Doc checks also skip `.agents/`.
+- **Install:** `-Update` and `-Migrate` stop on a kit 1.x project (its kit in `.claude/kit/`) and point to the manual steps below. Install keeps a project's own `.gemini/settings.json`, as it does `.claude/settings.json`.
+
+### Add-ons
+
+- **Game add-on:** the art bible's Part D works in every agent and under any harness. The short art rules file moves to `docs/art/ART_RULES.md`, and the UI guide's to `docs/UI_RULES.md`, each read through a line in `AGENTS.md`. The art reviewer is a plain brief, `docs/art/ART_REVIEWER.md`, that the agent gives a fresh subagent. The art lint has a set interface (files in, exit 0 or 2) that the art loop runs and any hook can call, with a Claude Code example. Golden shots are locked by a Git pre-commit check instead of a Claude Code deny rule: only the owner commits new ones, with `git -c kit.approveGolden=true commit`.
+
+### Manual steps
+
+- For a project on kit 1.x (required), before running the update, which stops until these are done:
+  1. Rename `CLAUDE.md` to `AGENTS.md`. Replace its line `@.claude/kit/RULES.md` with the two marker lines from `template/AGENTS.template.md`, change "this file wins" in the next line to "the project rule wins", change each `RULES.md` to "the kit rules", and change "Claude" to "the agent" wherever it doesn't mean Claude Code.
+  2. Make a new `CLAUDE.md` from `template/CLAUDE.template.md`: the project name and the line `@AGENTS.md`. Copy `template/dot-gemini/settings.json` to `.gemini/settings.json`.
+  3. Move `.claude/kit/` to `.agents/kit/` and `.claude/kit-settings.psd1` to `.agents/kit-settings.psd1`, and change `.claude/kit/` to `.agents/kit/` in `AGENTS.md` (the Checks table) and `.githooks/pre-commit`. Then search the project for `.claude/kit` and `RULES.md`, and fix what's left, such as comments in `.agents/kit-settings.psd1` and `.gitattributes`.
+  4. Run `tools/install.ps1 -Project <folder> -Update`. It fills the kit rules block and puts the kit's skills in both skill folders. Then run the Doc check.
+- Optional, for parallel agents: add the union-merge lines for `docs/DECISIONS.md`, `docs/AFTER_V1.md` and `CREDITS.md` from `template/dot-gitattributes` to the project's `.gitattributes`.
+- With the game add-on, for a project that already made the Part D setup files (optional, but they work only in Claude Code until then):
+  1. Move `.claude/rules/art.md` to `docs/art/ART_RULES.md` without its `paths` header, and add the "Art rules" line from Part D item 1 to "Project rules" in `AGENTS.md`. Do the same for `.claude/rules/ui.md`: `docs/UI_RULES.md` and the "UI rules" line from `UI_GUIDE.md` section 17.
+  2. Move `.claude/agents/art-reviewer.md` to `docs/art/ART_REVIEWER.md` without its header, add the golden-status step from Part D item 4, and add the "art reviewer" line under "Project additions to the commands" in `AGENTS.md`.
+  3. Remove the `deny` rule for the golden folder from `.claude/settings.json`, and add the golden-folder lines from Part D item 3 to `.githooks/pre-commit`.
+  4. Copy the new Part D, the table at the top of the bible, rules R6 and R7, the sources, and `UI_GUIDE.md`'s rule UR7 and rules-file paragraph from the kit's `addons/game/files/docs/`.
 
 ## 1.5.1 — 2026-12-13
 

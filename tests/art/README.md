@@ -6,4 +6,4 @@ Inputs for the asset list helper (`art-list.ps1`) and the contact sheet script (
 - `crate.png`, `creak.wav`, `spin.webm`: a tiny image, sound and clip, made for these tests with FFmpeg's built-in test sources.
 - `sheet.csv`: a contact sheet list of the three, a text file, and a flagged tile. To see the sheet, from the kit folder:
 
-  `pwsh -NoProfile -File template/dot-claude/kit/tools/contact-sheet.ps1 -List tests/art/sheet.csv -Out $env:TEMP/sheet.html -Open`
+  `pwsh -NoProfile -File template/dot-agents/kit/tools/contact-sheet.ps1 -List tests/art/sheet.csv -Out $env:TEMP/sheet.html -Open`

@@ -1,6 +1,6 @@
 # Art bible
 
-How the game world looks, in numbers and pictures, plus the setup that keeps Claude on that look. Claude drafts this doc and keeps it current. {{OWNER}} approves every LOCKED row and any change to one, and each change is logged in `docs/DECISIONS.md`. The UI's own look is in `docs/UI_GUIDE.md`; target hardware, frame time, and memory are in `docs/PERFORMANCE.md`.
+How the game world looks, in numbers and pictures, plus the setup that keeps the agent on that look. The agent drafts this doc and keeps it current. {{OWNER}} approves every LOCKED row and any change to one, and each change is logged in `docs/DECISIONS.md`. The UI's own look is in `docs/UI_GUIDE.md`; target hardware, frame time, and memory are in `docs/PERFORMANCE.md`.
 
 **Settled in pre-production:**
 
@@ -12,7 +12,7 @@ Every other row starts OPEN and is filled when its area reaches its art pass (Pa
 
 **Contents:** Part A, drift and the fix, engine terms. Part B, how to fill it in. Part C: 1 Snapshot, 2 Pillars, 3 References, 4 Color, 5 Lighting, 6 Shape and scale, 7 Materials, 8 Terrain, 9 Architecture and props, 10 Characters, 11 Animation, 12 VFX, 13 UI borrowing, 14 Camera, 15 Asset budgets, 16 Hard rules, 17 Art QA. Part D, setup files. Sources.
 
-# Part A: Why Claude's art drifts, and the fix
+# Part A: Why the agent's art drifts, and the fix
 
 A longer document alone won't stop drift. Turn the art direction into numbers, keep those numbers in one place in the code, and check every change against them, both automatically and with screenshots. {{OWNER}} stays the final judge, but judges finished screenshots instead of catching every slip.
 
@@ -20,23 +20,23 @@ A longer document alone won't stop drift. Turn the art direction into numbers, k
 
 - **Adjectives don't carry over.** "Warm, moody, grounded" fits a thousand fog and color settings, so each session picks new ones.
 - **Every session starts blank.** A long doc read once loses weight as the session fills up; models use the middle of a long input poorly (Liu et al. 2023).
-- **Rules files are advice, not locks.** `CLAUDE.md` is context, not enforced configuration, and short, specific instructions are followed best.
+- **Rules files are advice, not locks.** `AGENTS.md` is context, not enforced configuration, and short, specific instructions are followed best.
 - **Values get scattered.** Every script that types its own color or fog number is one more place the look can change.
-- **It edits blind.** Without a render, Claude changes lighting and shader code without seeing the result.
-- **Fixes pile up.** A quick fix for one scene breaks a rule elsewhere, and when two instructions conflict, Claude may follow either.
+- **It edits blind.** Without a render, the agent changes lighting and shader code without seeing the result.
+- **Fixes pile up.** A quick fix for one scene breaks a rule elsewhere, and when two instructions conflict, the agent may follow either.
 
 ## The fix: seven layers
 
-Each layer catches what the one above it misses. Layers 3 to 5 do the heavy lifting, because they don't depend on Claude remembering anything.
+Each layer catches what the one above it misses. Layers 3 to 5 do the heavy lifting, because they don't depend on the agent remembering anything.
 
 | # | Layer | Where it lives | What it stops |
 | --- | --- | --- | --- |
 | 1 | **Art bible:** this doc | `docs/ART_BIBLE.md` | Vague direction |
-| 2 | **Short art rules file:** the hard rules and key numbers, under about 60 lines | `.claude/rules/art.md`, loaded only when Claude touches art, shader, or lighting files (Part D) | Forgetting the rules mid-task |
+| 2 | **Short art rules file:** the hard rules and key numbers, under about 60 lines | `docs/art/ART_RULES.md`, which every agent reads before touching art, shader, or lighting files (Part D) | Forgetting the rules mid-task |
 | 3 | **Art tokens:** one tokens asset for palette, fog, exposure, and similar numbers; post-processing only in shared profiles | `<art root>/ArtDirection`, `<art root>/PostProcess/` | Scattered one-off numbers |
-| 4 | **Art lint:** a checker script run by a hook after every edit and engine tool call | `tools/art_lint.py` (Part D) | Hard-coded colors, wrong texture sizes, materials off the master shader, banned settings |
-| 5 | **Screenshot loop:** a fixed art test scene with set camera spots and times of day, compared with approved "golden" shots and the references | `<art test scene>`, `docs/art/golden/`, `docs/art/refs/`; a frame-by-frame capture tool for motion | Changes nobody looked at |
-| 6 | **Art reviewer:** a subagent with its own context that sees only the bible, the rules, and the screenshots | `.claude/agents/art-reviewer.md` | The builder grading its own work |
+| 4 | **Art lint:** a checker script run after every change: by the art loop always, and by a hook where one is wired | `tools/art_lint.py` (Part D) | Hard-coded colors, wrong texture sizes, materials off the master shader, banned settings |
+| 5 | **Screenshot loop:** a fixed art test scene with set camera spots and times of day, compared with approved "golden" shots and the references | `<art test scene>`, `docs/art/golden/` (locked by a Git check, Part D), `docs/art/refs/`; a frame-by-frame capture tool for motion | Changes nobody looked at |
+| 6 | **Art reviewer:** a subagent with its own context that sees only the bible, the rules, and the screenshots | `docs/art/ART_REVIEWER.md`, the brief a fresh subagent gets (Part D) | The builder grading its own work |
 | 7 | **Decisions:** every art call {{OWNER}} makes, dated | `docs/DECISIONS.md` | Re-arguing settled choices |
 
 The loop for look work on the whole scene (lighting, post-processing, shaders, terrain materials, placement rules): read the rules file, change tokens or assets (never one-off numbers), run the lint, render the test shots, compare them with the golden shots, run the reviewer, then {{OWNER}} looks. Only {{OWNER}} promotes a screenshot to golden.
@@ -55,7 +55,7 @@ This bible uses general terms. Once the engine is chosen, use its names in the f
 | Art test scene | Scene | Level (map) | Scene |
 | Asset files on disk | Text, if Asset Serialization is Force Text | Binary (`.uasset`, `.umap`) | Text (`.tres`, `.tscn`) |
 | Where asset checks run | The lint reads the files | Inside the editor, through its Python scripting | The lint reads the files, or a headless tool script |
-| How Claude changes assets | Edits files, or editor scripts | Python editor scripts or an engine MCP server | Edits files, or tool scripts |
+| How the agent changes assets | Edits files, or editor scripts | Python editor scripts or an engine MCP server | Edits files, or tool scripts |
 
 # Part B: How to fill it in
 
@@ -63,9 +63,9 @@ Fill the **Your value** column and set each row's status. No adjective stands al
 
 **Status words:**
 
-- **LOCKED:** decided. Claude follows it and changes it only with {{OWNER}}'s OK.
-- **DRAFT:** the current best guess. Claude may propose changes, with screenshots.
-- **OPEN:** not decided. Claude asks before building anything that depends on it. Every row starts here.
+- **LOCKED:** decided. The agent follows it and changes it only with {{OWNER}}'s OK.
+- **DRAFT:** the current best guess. The agent may propose changes, with screenshots.
+- **OPEN:** not decided. The agent asks before building anything that depends on it. Every row starts here.
 - **N/A:** doesn't apply to this project. The row can be deleted.
 
 **Fill order:**
@@ -79,7 +79,7 @@ Fill the **Your value** column and set each row's status. No adjective stands al
 **Writing rules that hold up:**
 
 - **Numbers beat adjectives.** "Fog density 0.012, color #8A97A3" holds from session to session; "light haze" doesn't. Write the adjective too, but never alone.
-- **Pair every "do" with a "don't".** Claude learns the edges of a style faster from what is banned.
+- **Pair every "do" with a "don't".** The agent learns the edges of a style faster from what is banned.
 - **Name the picture.** Point to a file in `docs/art/refs/` for every look described.
 - **One home per value.** If a value is in the tokens asset, the bible points to it instead of copying it.
 - **Examples are only examples.** The Example column holds placeholders, not recommendations.
@@ -94,7 +94,7 @@ Target hardware, frame rate, and resolution are in `docs/PERFORMANCE.md`.
 | --- | --- | --- | --- |
 | Engine and render pipeline | Unity 6 with URP; Unreal 5 with Lumen and Nanite; Godot 4 with Forward+ | | OPEN |
 | Camera type (from `docs/DESIGN.md`) | Third person, over the shoulder | | OPEN |
-| Setting and time span | Points to `docs/LORE_BIBLE.md`, "Core identity"; {{OWNER}} writes it there, never Claude | | OPEN |
+| Setting and time span | Points to `docs/LORE_BIBLE.md`, "Core identity"; {{OWNER}} writes it there, never the agent | | OPEN |
 | What the player should feel looking around | Quiet awe, lived in | | OPEN |
 
 ## 2. Pillars and anti-pillars
@@ -117,14 +117,14 @@ Three to five pillars that every asset is checked against, and the looks the gam
 
 ## 3. Reference board
 
-Each reference says what to take and what to ignore. Without the "Ignore" column, Claude copies everything.
+Each reference says what to take and what to ignore. Without the "Ignore" column, the agent copies everything.
 
 | File | Source (game, film, photo) | Take this | Ignore this | Section | Status |
 | --- | --- | --- | --- | --- | --- |
 | `refs/01_*.jpg` | Example: a photo of a misty forest | Fog falloff, blue-gray distance | The lens blur | 5 | OPEN |
 | `refs/02_*.jpg` | Example: a screenshot from an admired game | Terrain blending, rock shapes | The UI, the fantasy colors | 8 | OPEN |
 
-- [ ] Every reference is stored under `docs/art/refs/`, so Claude can open it, and named by section and number (`05_fog_02.jpg`).
+- [ ] Every reference is stored under `docs/art/refs/`, so the agent can open it, and named by section and number (`05_fog_02.jpg`).
 - [ ] Two or three **negative** references show the look to avoid, named `NOT_*.jpg`.
 
 ## 4. Color and value
@@ -312,9 +312,9 @@ The lint checks these, so make them exact. Frame time, target hardware, and memo
 | Tokens asset | `<art root>/ArtDirection` | | OPEN |
 | Assets generated in code | Use the tokens and master shader like any other asset | | OPEN |
 
-## 16. Hard rules for Claude
+## 16. Hard rules for the agent
 
-The short list that goes into the art rules file. Each rule says what checks it, so it's clear which ones still rely on Claude remembering.
+The short list that goes into the art rules file. Each rule says what checks it, so it's clear which ones still rely on the agent remembering.
 
 | # | Rule | Type | Checked by | Status |
 | --- | --- | --- | --- | --- |
@@ -323,8 +323,8 @@ The short list that goes into the art rules file. Each rule says what checks it,
 | R3 | Texture sizes and texel density stay within sections 7 and 15 | Always | Art lint (import scan) | OPEN |
 | R4 | Post-processing changes go in the shared profiles only | Always | Art lint (no per-scene overrides) | OPEN |
 | R5 | No banned colors or effects (sections 4, 5, 12) | Never | Art lint and reviewer | OPEN |
-| R6 | After any change to the whole scene's look, render the test shots and compare them with the golden shots. Single assets from `/art` are judged on its contact sheet instead | Always | Stop hook or workflow step | OPEN |
-| R7 | Never replace a golden screenshot; only {{OWNER}} approves new ones | Never | Golden folder denied to Claude | OPEN |
+| R6 | After any change to the whole scene's look, render the test shots and compare them with the golden shots. Single assets from `/art` are judged on its contact sheet instead | Always | The art loop, or a hook where one is wired | OPEN |
+| R7 | Never replace a golden screenshot; only {{OWNER}} approves new ones | Never | Git pre-commit check (Part D) and reviewer | OPEN |
 | R8 | Ask before changing anything LOCKED, with before and after shots | Ask first | Reviewer | OPEN |
 | R9 | Ask before building anything that depends on an OPEN row | Ask first | Reviewer | OPEN |
 | R10 | Check `docs/DECISIONS.md` before changing a setting; don't undo a logged decision | Always | Reviewer | OPEN |
@@ -357,19 +357,13 @@ The art reviewer runs this on every change to the whole scene's look and reports
 
 # Part D: Setup files
 
-The project can add these once sections 1 to 7 and 16 are filled. Swap the paths and names for the project's engine (see "Engine terms").
+The project can add these once sections 1 to 7 and 16 are filled. Swap the paths and names for the project's engine (see "Engine terms"). They work the same in every agent the kit supports and under any harness: the shared files live in `docs/` and `tools/`, and what must be enforced is enforced by Git or by a plain script.
 
-**1. Short rules file:** `.claude/rules/art.md`. It loads only when Claude reads or edits files matching `paths`, so if Claude changes assets mostly through engine scripts or an MCP server, also add a one-line pointer to it in `CLAUDE.md`.
+**1. Short rules file:** `docs/art/ART_RULES.md`. Agents don't load it on their own, so add this line to "Project rules" in `AGENTS.md`:
+
+> - **Art rules:** before touching art, shader, material, lighting, or rendering files (`<art root>`, `<shader or material folder>`, `<rendering settings folder>`, `<rendering code folder>`, `<engine scripts folder>`), or changing assets through an engine tool, read `docs/art/ART_RULES.md`.
 
 ```markdown
----
-paths:
-  - "<art root>/**"
-  - "<shader or material folder>/**"
-  - "<rendering settings folder>/**"
-  - "<rendering code folder>/**"
-  - "<engine scripts folder>/**"
----
 # Art rules (full detail: docs/ART_BIBLE.md)
 
 - The look in one line: <the look in one sentence>
@@ -381,9 +375,15 @@ paths:
 - LOCKED rows in the bible: ask before changing. OPEN rows: ask before building on them.
 - Check docs/DECISIONS.md before changing any setting.
 - After a change to the whole scene's look: run the art lint, render the art test shots, compare them with docs/art/golden/, and report the differences. Single assets from /art: its contact sheet instead, and no golden shots.
+- Never replace a golden shot. Only the owner approves new ones.
 ```
 
-**2. Hooks and a locked golden folder:** in `.claude/settings.json`. The hook runs the art lint after every edit and engine tool call; the deny rule stops Claude from overwriting approved screenshots.
+**2. Art lint:** `tools/art_lint.py`, a script the project writes (item 5 lists what it can check). Any agent or harness runs it the same way:
+
+- `python tools/art_lint.py [files]` checks the files given, or everything when none are. It exits 0 when clean, and 2 on a rule break, with each problem on its own line on stderr.
+- `--hook` also accepts Claude Code's hook input on stdin, for the example below.
+
+The art loop (R6) always runs it after a change. To run it after every edit too, wire the same command into the tool's or the harness's post-edit hook. For Claude Code, in `.claude/settings.json`:
 
 ```json
 {
@@ -396,36 +396,45 @@ paths:
         ]
       }
     ]
-  },
-  "permissions": {
-    "deny": [
-      "Edit(/docs/art/golden/**)"
-    ]
   }
 }
 ```
 
-- On a rule break the lint prints the problem to stderr and exits with code 2, which shows it to Claude.
-- Replace `<engine server>` with the engine's MCP server name, or drop it. Engine scripts run from the shell don't trigger the hook, so the art loop (R6) runs the lint after them.
-- The deny rule uses `Edit(...)` because file writes are checked against `Edit` rules only. A shell copy could still get around it, so the reviewer also checks that golden shots are unchanged.
+Replace `<engine server>` with the engine's MCP server name, or drop it. Engine scripts run from the shell don't trigger an edit hook, so the art loop runs the lint after them.
 
-**3. Art reviewer subagent:** `.claude/agents/art-reviewer.md`.
+**3. Locked golden folders:** a Git check. Add these lines to `.githooks/pre-commit`, below the kit's. List every golden folder, separated by spaces, with no spaces inside a path; the UI guide's `ui/golden` is one (its rule UR7).
+
+```sh
+# Golden shots: only the owner approves new ones (art bible R7, UI guide UR7).
+golden="docs/art/golden ui/golden"
+if [ "$(git config --bool kit.approveGolden)" != "true" ] && [ -n "$(git diff --cached --name-only -- $golden)" ]; then
+    echo "Commit blocked: it changes approved golden shots ($golden)."
+    echo "Only the owner approves them, with: git -c kit.approveGolden=true commit"
+    exit 1
+fi
+```
+
+- Git runs it whichever agent or harness made the change, and it also catches a file copied in from the shell.
+- {{OWNER}} approves new golden shots by committing with `git -c kit.approveGolden=true commit`. The agent never uses it, just as it never skips the hook with `--no-verify`.
+- It stops the commit, not the file write. The reviewer checks that `git status --porcelain -- docs/art/golden` prints nothing, so an overwritten shot is caught before it reaches a commit.
+
+**4. Art reviewer brief:** `docs/art/ART_REVIEWER.md`. The agent gives it to a fresh subagent as its brief (kit rules, "Subagents"), with the work to judge: the test shots for a scene change, or the previews for `/art` and the phase gate. So the kit's commands use it, add this line under "Project additions to the commands" in `AGENTS.md`:
+
+> - **`/art` and `/qa-docreview`, art reviewer:** `docs/art/ART_REVIEWER.md`, in its "Asset previews" mode.
 
 ```markdown
----
-name: art-reviewer
-description: Reviews art against the art bible: changes to the whole scene's look (lighting, shaders, materials), and asset previews from /art and the phase gate's contact sheets. Use after every scene look change, before reporting it done.
-tools: Read, Grep, Glob, Bash
----
-You are the art reviewer for <Project>. You did not make the work; judge it cold.
+# Art reviewer for <Project>
+
+You are the art reviewer. You did not make the work; judge it cold. Change nothing: read, look, run the art lint, and report.
 
 Scene changes (the default):
 
 1. Read docs/ART_BIBLE.md sections 2, 4, 5, 16, and 17, and the art entries in docs/DECISIONS.md.
 2. Run the art lint and report the result.
-3. Open each new test shot, its golden shot in docs/art/golden/, and the matching reference images.
-4. Fill the section 17 checklist. Rank problems by severity. Skip trivial points.
-5. Say plainly if it passes. Never approve a change to a LOCKED row; flag it for the owner.
+3. Check that `git status --porcelain -- docs/art/golden` prints nothing. A changed golden shot is a fail.
+4. Open each new test shot, its golden shot in docs/art/golden/, and the matching reference images.
+5. Fill the section 17 checklist. Rank problems by severity. Skip trivial points.
+6. Say plainly if it passes. Never approve a change to a LOCKED row; flag it for the owner.
 
 Asset previews (when the brief says so): you get numbered previews or contact sheets, each asset's name, kind and reference, and the checks to apply. Previews aren't scene changes, so don't render test shots or compare golden shots.
 
@@ -435,7 +444,7 @@ Asset previews (when the brief says so): you get numbered previews or contact sh
 4. Say plainly which pass. Skip trivial points.
 ```
 
-**4. What the art lint can check** (pick what fits, and add more as rules get broken):
+**5. What the art lint can check** (pick what fits, and add more as rules get broken):
 
 - [ ] Color literals (constructors, hex strings) in code outside the tokens code
 - [ ] Fog, ambient, or light values set outside the one lighting script
@@ -450,10 +459,9 @@ Asset previews (when the brief says so): you get numbered previews or contact sh
 
 # Sources
 
-- [Claude Code docs: memory and rules](https://code.claude.com/docs/en/memory): `CLAUDE.md` is context, not enforced; short, specific files; path-scoped rules.
-- [Claude Code docs: hooks guide](https://code.claude.com/docs/en/hooks-guide) and [hooks reference](https://code.claude.com/docs/en/hooks): `PostToolUse` with an `Edit|Write` matcher; exit code 2.
-- [Claude Code docs: permissions](https://code.claude.com/docs/en/permissions): deny rules, and why `Write(path)` rules never match.
-- [Claude Code docs: subagents](https://code.claude.com/docs/en/sub-agents): agent files; each subagent has its own context.
+- [Claude Code docs: memory and rules](https://code.claude.com/docs/en/memory): instruction files are context, not enforced; keep them short and specific.
+- [Claude Code docs: hooks guide](https://code.claude.com/docs/en/hooks-guide) and [hooks reference](https://code.claude.com/docs/en/hooks): the Part D example, `PostToolUse` with an `Edit|Write` matcher; exit code 2.
+- [Git docs: githooks](https://git-scm.com/docs/githooks): `pre-commit` runs before every commit, and a non-zero exit stops it.
 - [Unity docs: URP Volumes](https://docs.unity.com/en-us/engine/6000.6/manual/post-processing-and-full-screen-effects/urp/volumes-landing-page/volumes): one example of a shared post-processing profile.
 - [Liu et al. 2023, "Lost in the Middle"](https://arxiv.org/abs/2307.03172): why the always-loaded rules stay short.
 - [Art bible template overview (kiwitrek)](https://kiwitrek.github.io/ArtBible) and [Art Bible guide (laiapachon)](https://laiapachon.github.io/Art-Bible): the usual art bible sections.

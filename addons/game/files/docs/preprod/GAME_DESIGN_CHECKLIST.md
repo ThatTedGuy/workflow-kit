@@ -141,7 +141,7 @@ Contents: Concept · Gameplay · Presentation · Technical
   - Which features ship in v1: color-blind modes, subtitles, remapping, difficulty options, a screen shake toggle.
   - Languages for v1, whether text goes in string tables from the start, and room for longer translations.
 
-- [ ] **Tech stack** → the stack decision in `docs/DECISIONS.md`, and "Environment" in `CLAUDE.md`
+- [ ] **Tech stack** → the stack decision in `docs/DECISIONS.md`, and "Environment" in `AGENTS.md`
   - Engine or framework, language, and version.
   - Art and audio tools, and the build and export pipeline.
   - Libraries and plugins, each logged in `CREDITS.md` before use (rule 6).

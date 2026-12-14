@@ -33,13 +33,13 @@ TODO-DESIGN: How it works.
 
 ## Technical principles
 
-TODO-DESIGN: The same list as in CLAUDE.md.
+TODO-DESIGN: The same list as in AGENTS.md.
 
 ## Roadmap
 
 Phases hold steps, and steps hold sub-steps. Each sub-step starts with `/plan-it`, and its plan gives the sessions that follow: `/code` → `/review-fix-commit`, with `/art` added when it needs art assets. Each step has a "Done when" line, and each phase ends with a gate.
 
-This roadmap is the Production stage (RULES.md, "Stages"). Pre-production isn't in it, since it's what writes the roadmap. The first phase usually sets up the foundations, such as folders, tests, and the build. The last phases cover polish, bug fixing, and the v1 release. Work after release goes under "Updates after v1".
+This roadmap is the Production stage (kit rules, "Stages"). Pre-production isn't in it, since it's what writes the roadmap. The first phase usually sets up the foundations, such as folders, tests, and the build. The last phases cover polish, bug fixing, and the v1 release. Work after release goes under "Updates after v1".
 
 ### Phase 1 — TODO-DESIGN: name
 

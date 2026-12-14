@@ -3,3 +3,10 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Add-only logs: rows added in two branches or worktrees (one per agent) both
+# survive a merge instead of conflicting. Check a merged log for a row that
+# shows up twice, such as one edited on one side.
+docs/DECISIONS.md merge=union
+docs/AFTER_V1.md merge=union
+CREDITS.md merge=union

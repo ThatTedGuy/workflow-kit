@@ -5,15 +5,15 @@ Optional extras for a game project. The core kit is deliberately generic; this a
 - **Lore and in-game text** stay the owner's, with `TODO-LORE` and `TODO-TEXT` placeholders, a lore bible of prompts for the owner, and a table of when each piece of lore is needed.
 - **The AI-content rule:** AI-made art and sound only as a last resort, and never AI-made text, voices, or lore.
 - **A game design checklist** that `/pre-pro` works through with the owner: core loop, mechanics, controls, combat, economy, levels, saves, and more. The answers go in `DESIGN.md` and the other docs, so `DESIGN.md` stays the one design doc.
-- **An art bible and a UI guide** that keep the game's look consistent: values with LOCKED, DRAFT, or OPEN status, hard rules Claude checks, and setups for golden screenshots and a reviewer agent.
+- **An art bible and a UI guide** that keep the game's look consistent: values with LOCKED, DRAFT, or OPEN status, hard rules the agent checks, and setups for golden screenshots and a reviewer agent.
 - **A performance budget:** target hardware and frame-time limits, checked at every phase gate.
 - **Git LFS** for models, textures, audio, and fonts.
 
 **Needs:** the creative-content add-on (this one changes its rule 7 and placeholder kinds). For a Unity game, add the Unity add-on too; for an Unreal game, the Unreal add-on.
 
-Pick it when installing (`/setup`, or `-AddOns creative-content,game`), before pre-production starts. Install copies the files in step 1; `/setup` then makes steps 2 to 4. By hand, or for a project installed without it, ask Claude in the project: "Apply the game add-on, following `addons/game/README.md` in the kit."
+Pick it when installing (`/setup`, or `-AddOns creative-content,game`), before pre-production starts. Install copies the files in step 1; `/setup` then makes steps 2 to 4. By hand, or for a project installed without it, ask the agent in the project: "Apply the game add-on, following `addons/game/README.md` in the kit."
 
-It changes only files the project owns: `CLAUDE.md`, `.claude/kit-settings.psd1`, `.gitattributes`, and `docs/`. It never edits the kit's own rules, skills, or check scripts, so kit updates keep working.
+It changes only files the project owns: `AGENTS.md`, `.agents/kit-settings.psd1`, `.gitattributes`, and `docs/`. It never edits the kit's own rules, skills, or check scripts, so kit updates keep working.
 
 ## 1. Files (install copies these)
 
@@ -28,14 +28,14 @@ It changes only files the project owns: `CLAUDE.md`, `.claude/kit-settings.psd1`
 
 Git LFS has to be installed (https://git-lfs.com). Run `git lfs install --local` once in the project after `git init`. The engine section at the end of `.gitattributes` holds Godot's binary types as an example. For another engine, replace those lines: the Unreal add-on gives its lines; a Unity project deletes them, since Unity's scenes and prefabs are text.
 
-## 2. Change `CLAUDE.md`
+## 2. Change `AGENTS.md`
 
 In "Kit settings", the "Add-ons" line lists `game`.
 
 **Under "Project rules",** replace the creative-content add-on's rule 7 line with the first rule below, and add the second:
 
 > - **Rule 7, for lore:** the owner owns the lore. Use clearly marked placeholders such as `TODO-LORE: name of nation A` for names and story text, and never invent canon. In-game text, such as UI labels, tooltips, item descriptions, and tutorial text, uses `TODO-TEXT: what it is`, or the exact words the owner gives. Debug-only text that never ships is fine.
-> - **Rule 10, new: AI-generated content only as a last resort, and only for art and sound.** Claude writes code, shaders, tests, tools, data, tuning numbers, and internal docs. Everything players see or hear is made by people or comes from properly licensed sources (rule 6), with one exception: art and sound (models, textures, UI art, sound effects, ambience, and music) may be AI-generated when no free option can be found. Claude first searches CC0 and creditable sources, then shows the owner what it found and asks before making anything, every time (rule 9). For a batch, such as an `/art` session, that's one question for the whole batch, not one per asset. Each `CREDITS.md` entry for AI-generated assets (one entry can cover a folder or a batch) says "Generated with <tools>", and has one `AI use:` line saying where Claude looked and when the owner approved it. Stores such as Steam need an AI disclosure for these, and `CREDITS.md` is the list for it. Text, voices, and lore are always made by people.
+> - **Rule 10, new: AI-generated content only as a last resort, and only for art and sound.** The agent writes code, shaders, tests, tools, data, tuning numbers, and internal docs. Everything players see or hear is made by people or comes from properly licensed sources (rule 6), with one exception: art and sound (models, textures, UI art, sound effects, ambience, and music) may be AI-generated when no free option can be found. The agent first searches CC0 and creditable sources, then shows the owner what it found and asks before making anything, every time (rule 9). For a batch, such as an `/art` session, that's one question for the whole batch, not one per asset. Each `CREDITS.md` entry for AI-generated assets (one entry can cover a folder or a batch) says "Generated with <tools>", and has one `AI use:` line saying where the agent looked and when the owner approved it. Stores such as Steam need an AI disclosure for these, and `CREDITS.md` is the list for it. Text, voices, and lore are always made by people.
 
 **Under "Placeholder kinds",** replace the `TODO-CONTENT` line with:
 
@@ -52,9 +52,9 @@ In "Kit settings", the "Add-ons" line lists `game`.
 - Add these rows to the table:
 
 > | `docs/LORE_BIBLE.md` | Names, factions, places, story, and the "When lore is needed" table | The owner only |
-> | `docs/ART_BIBLE.md` | How the game world looks: palette, lighting, materials, asset budgets, hard art rules, and how the look is checked | Claude; the owner approves LOCKED values and any change to them |
-> | `docs/UI_GUIDE.md` | How the UI looks and behaves: layout, type, color, components, input, accessibility, and hard UI rules | Claude; the owner approves LOCKED values and any change to them |
-> | `docs/PERFORMANCE.md` | Target hardware, frame-time budget, memory limits, how to measure, and the results log | Claude; the owner approves changes to the specs, totals, or target |
+> | `docs/ART_BIBLE.md` | How the game world looks: palette, lighting, materials, asset budgets, hard art rules, and how the look is checked | The agent; the owner approves LOCKED values and any change to them |
+> | `docs/UI_GUIDE.md` | How the UI looks and behaves: layout, type, color, components, input, accessibility, and hard UI rules | The agent; the owner approves LOCKED values and any change to them |
+> | `docs/PERFORMANCE.md` | Target hardware, frame-time budget, memory limits, how to measure, and the results log | The agent; the owner approves changes to the specs, totals, or target |
 > | `docs/preprod/GAME_DESIGN_CHECKLIST.md` | The game design topics pre-production settles, and where each answer goes | `/pre-pro` ticks topics; the owner approves any marked N/A |
 
 **Under "Project additions to the commands,"** replace each "None." with:
@@ -92,7 +92,7 @@ In `docs/ROADMAP_STATUS.md`, add to the pre-production checklist:
 
 ## 4. Change the check settings
 
-In `.claude/kit-settings.psd1`, add these lines inside the `@{ }`, or uncomment the matching examples there. If another add-on already set one of them, add to its list instead:
+In `.agents/kit-settings.psd1`, add these lines inside the `@{ }`, or uncomment the matching examples there. If another add-on already set one of them, add to its list instead:
 
 ```
 ExtraRequiredDocs    = @('docs/LORE_BIBLE.md', 'docs/ART_BIBLE.md', 'docs/UI_GUIDE.md', 'docs/PERFORMANCE.md')

@@ -1,5 +1,5 @@
-# Fails if template/ or addons/ holds a name that Claude Code would load,
-# or a Git file that would act on the kit repo itself. The template must
+# Fails if template/ or addons/ holds a name that an AI agent (Claude Code,
+# Codex, Gemini CLI, Antigravity, opencode) would load, or a Git file that would act on the kit repo itself. The template must
 # never be live while the kit is developed. See CLAUDE.md, "The template is
 # never live".
 #
@@ -16,10 +16,15 @@ $BannedFiles = @{
     'CLAUDE.md'       = 'CLAUDE.template.md'
     'CLAUDE.local.md' = 'CLAUDE.local.template.md'
     'AGENTS.md'       = 'AGENTS.template.md'
+    'GEMINI.md'       = 'GEMINI.template.md'
     '.gitattributes'  = 'dot-gitattributes'
 }
 $BannedFolders = @{
-    '.claude' = 'dot-claude'
+    '.claude'   = 'dot-claude'
+    '.agents'   = 'dot-agents'
+    '.gemini'   = 'dot-gemini'
+    '.codex'    = 'dot-codex'
+    '.opencode' = 'dot-opencode'
 }
 
 $CheckedFolders = @('template', 'addons')

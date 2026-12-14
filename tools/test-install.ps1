@@ -61,28 +61,46 @@ $left = @($files | Select-String -Pattern '\{\{' -List | ForEach-Object { $_.Pat
 Check 'no {{ left anywhere' ($left.Count -eq 0) ($left -join ', ')
 $disguised = @(Get-ChildItem -LiteralPath $project -Recurse -Force | Where-Object { $_.Name -like 'dot-*' -or $_.Name -like '*.template.md' })
 Check 'no disguised names left' ($disguised.Count -eq 0) (($disguised | ForEach-Object { $_.Name }) -join ', ')
-$claude = Get-Content -LiteralPath (Join-Path $project 'CLAUDE.md') -Raw
-Check 'CLAUDE.md has the import line' ($claude -match '(?m)^@\.claude/kit/RULES\.md\s*$')
-Check 'CLAUDE.md has the owner' ($claude -match 'Owner:\*\* Sam\.')
-Check 'Kit settings get their defaults' (($claude -match 'Explanation level:\*\* beginner ') -and ($claude -match 'Token use:\*\* strict ') -and ($claude -match 'Multiple-choice questions:\*\* on '))
-Check 'RULES.md installed' (Test-Path -LiteralPath (Join-Path $project '.claude/kit/RULES.md'))
+# ReadAllText reads UTF-8 in both shells; Get-Content in Windows PowerShell 5.1 would read ANSI.
+$agents = [System.IO.File]::ReadAllText((Join-Path $project 'AGENTS.md'))
+$templateRules = [System.IO.File]::ReadAllText((Join-Path $KitRoot 'template/AGENTS.kit-rules.md')).TrimEnd()
+# The kit rules block: the lines between the start marker's line and the end marker.
+function Get-RulesBlock([string]$Text) {
+    if ($Text -match '(?s)<!-- kit-rules:start[^\n]*\n(.*?)\n<!-- kit-rules:end -->') { return $Matches[1] -replace '\r', '' } else { return $null }
+}
+function Remove-RulesBlock([string]$Text) { return ($Text -replace '(?s)(<!-- kit-rules:start[^\n]*\n).*?(\n<!-- kit-rules:end -->)', '$1$2') }
+Check 'AGENTS.md holds the kit rules, between the markers' ((Get-RulesBlock $agents) -eq ($templateRules -replace '\r', ''))
+Check 'AGENTS.md has the owner' ($agents -match 'Owner:\*\* Sam\.')
+Check 'Kit settings get their defaults' (($agents -match 'Explanation level:\*\* beginner ') -and ($agents -match 'Token use:\*\* strict ') -and ($agents -match 'Multiple-choice questions:\*\* on '))
+Check 'the rules source is not copied as a file' (-not (Test-Path -LiteralPath (Join-Path $project 'AGENTS.kit-rules.md')))
+$claudeMd = Get-Content -LiteralPath (Join-Path $project 'CLAUDE.md') -Raw
+Check 'CLAUDE.md imports AGENTS.md' ($claudeMd -match '(?m)^@AGENTS\.md\s*$')
+$geminiJson = $null
+try { $geminiJson = Get-Content -LiteralPath (Join-Path $project '.gemini/settings.json') -Raw | ConvertFrom-Json } catch { }
+Check '.gemini/settings.json points Gemini CLI at AGENTS.md' ($geminiJson -and @($geminiJson.context.fileName) -contains 'AGENTS.md')
 Check '.gitattributes installed' (Test-Path -LiteralPath (Join-Path $project '.gitattributes'))
 foreach ($doc in @('docs/CODE_STANDARDS.md', 'docs/LESSONS.md')) { Check "$doc installed" (Test-Path -LiteralPath (Join-Path $project $doc)) }
-Check 'CLAUDE.md points to the code standards' ($claude -match 'docs/CODE_STANDARDS\.md')
-Check 'CLAUDE.md has the Code check row' ($claude -match '(?m)^\| Code check \| `pwsh -NoProfile -File \.claude/kit/tools/check-code\.ps1`')
+Check 'AGENTS.md points to the code standards' ($agents -match 'docs/CODE_STANDARDS\.md')
+Check 'AGENTS.md has the Code check row' ($agents -match '(?m)^\| Code check \| `pwsh -NoProfile -File \.agents/kit/tools/check-code\.ps1`')
 $settingsJson = $null
 try { $settingsJson = Get-Content -LiteralPath (Join-Path $project '.claude/settings.json') -Raw | ConvertFrom-Json } catch { }
 Check '.claude/settings.json parses, with both keys' ($settingsJson -and $settingsJson.autoMemoryEnabled -eq $false -and $settingsJson.autoCompactWindow -eq 400000)
-Check 'VERSION written' ((Get-Content -LiteralPath (Join-Path $project '.claude/kit/VERSION') -Raw).Trim() -eq $Version)
+Check 'VERSION written' ((Get-Content -LiteralPath (Join-Path $project '.agents/kit/VERSION') -Raw).Trim() -eq $Version)
 foreach ($s in $Skills) {
-    $skill = Join-Path $project ".claude/skills/$s/SKILL.md"
+    $skill = Join-Path $project ".agents/skills/$s/SKILL.md"
     $ok = (Test-Path -LiteralPath $skill) -and ((Get-Content -LiteralPath $skill -TotalCount 5) -contains "name: $s")
     Check "command /$s present" $ok
 }
+# Claude Code reads only .claude/skills, so it gets an identical copy of each kit skill.
+$agentsSkills = Get-Hashes (Join-Path $project '.agents/skills')
+$claudeSkills = Get-Hashes (Join-Path $project '.claude/skills')
+$differ = @($agentsSkills.Keys | Where-Object { $agentsSkills[$_] -ne $claudeSkills[$_] })
+$differ += @($claudeSkills.Keys | Where-Object { -not $agentsSkills.ContainsKey($_) })
+Check '.claude/skills is an exact copy of .agents/skills' ($agentsSkills.Count -gt 0 -and $differ.Count -eq 0) ($differ -join ', ')
 
 Write-Output 'Doc check in the installed project'
 Push-Location $project
-$doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
+$doc = & $PSExe @PSArgs -File '.agents/kit/tools/check-docs.ps1' 2>&1 | Out-String
 $docCode = $LASTEXITCODE
 Pop-Location
 Check 'doc check passes' ($docCode -eq 0) $doc
@@ -90,7 +108,7 @@ $doc.TrimEnd() -split '\r?\n' | ForEach-Object { Write-Output "        $_" }
 
 Write-Output '/talk guard in the installed project'
 # Exit 0 lets the tool call run; exit 2 blocks it.
-$guard = Join-Path $project '.claude/kit/tools/talk-guard.ps1'
+$guard = Join-Path $project '.agents/kit/tools/talk-guard.ps1'
 $env:CLAUDE_PROJECT_DIR = $project
 $guardCases = @(
     @(2, 'blocks a code edit', @{ tool_name = 'Edit'; tool_input = @{ file_path = (Join-Path $project 'src/main.py') } }),
@@ -112,12 +130,25 @@ foreach ($c in $guardCases) {
     $null = ($c[2] | ConvertTo-Json -Compress) | & $PSExe @PSArgs -File $guard 2>&1
     Check "guard $($c[1])" ($LASTEXITCODE -eq $c[0]) "(exit $LASTEXITCODE)"
 }
-$ErrorActionPreference = 'Stop'
 Remove-Item Env:CLAUDE_PROJECT_DIR
+# The neutral form any harness or other tool's hook can call.
+$neutralCases = @(
+    @(2, 'blocks shell', @('-Action', 'shell')),
+    @(2, 'blocks a code edit', @('-Action', 'edit', '-Path', 'src/main.py', '-Root', $project)),
+    @(0, 'allows the parking lot', @('-Action', 'edit', '-Path', 'docs/AFTER_V1.md', '-Root', $project)),
+    @(2, 'blocks an edit with no path', @('-Action', 'edit', '-Root', $project)),
+    @(0, 'allows reading', @('-Action', 'read')),
+    @(2, 'blocks an action it does not know', @('-Action', 'delete'))
+)
+foreach ($c in $neutralCases) {
+    $null = & $PSExe @PSArgs -File $guard @($c[2]) 2>&1
+    Check "neutral guard $($c[1])" ($LASTEXITCODE -eq $c[0]) "(exit $LASTEXITCODE)"
+}
+$ErrorActionPreference = 'Stop'
 
 Write-Output 'Refusals'
 $r = Run-Install @('-Project', $project, '-Answers', $Answers)
-Check 'refuses a folder with CLAUDE.md' ($r.Code -ne 0 -and $r.Output -match 'already has')
+Check 'refuses a folder with AGENTS.md' ($r.Code -ne 0 -and $r.Output -match 'already has')
 $partial = Join-Path $base 'partial.psd1'
 "@{ OWNER = 'Sam' }" | Set-Content -LiteralPath $partial -Encoding ascii
 $empty = Join-Path $base 'empty'
@@ -137,10 +168,35 @@ Check 'refuses an add-on without the one it needs' ($r.Code -ne 0 -and $r.Output
 $hasSettings = Join-Path $base 'has-settings'
 New-Item -ItemType Directory -Path (Join-Path $hasSettings '.claude') | Out-Null
 Set-Content -LiteralPath (Join-Path $hasSettings '.claude/settings.json') -Value '{ "model": "mine" }' -Encoding ascii
+New-Item -ItemType Directory -Path (Join-Path $hasSettings '.gemini') | Out-Null
+Set-Content -LiteralPath (Join-Path $hasSettings '.gemini/settings.json') -Value '{ "theme": "mine" }' -Encoding ascii
 $r = Run-Install @('-Project', $hasSettings, '-Answers', $Answers)
 $kept = (Get-Content -LiteralPath (Join-Path $hasSettings '.claude/settings.json') -Raw).Trim()
 Check 'keeps a project''s own .claude/settings.json and says what to add' ($r.Code -eq 0 -and $kept -eq '{ "model": "mine" }' -and
     $r.Output -match 'Kept the project''s own \.claude/settings\.json' -and $r.Output -match 'autoCompactWindow') $r.Output
+$keptGemini = (Get-Content -LiteralPath (Join-Path $hasSettings '.gemini/settings.json') -Raw).Trim()
+Check 'keeps a project''s own .gemini/settings.json and says what to add' ($keptGemini -eq '{ "theme": "mine" }' -and
+    $r.Output -match 'Kept the project''s own \.gemini/settings\.json' -and $r.Output -match 'context\.fileName') $r.Output
+# A kit 1.x project (its kit in .claude/kit/) is sent to the 2.0.0 manual steps by both update and migrate.
+$kit1 = Join-Path $base 'kit-1x'
+New-Item -ItemType Directory -Path (Join-Path $kit1 '.claude/kit') | Out-Null
+Set-Content -LiteralPath (Join-Path $kit1 '.claude/kit/VERSION') -Value '1.5.1' -Encoding ascii
+foreach ($mode in @('-Update', '-Migrate')) {
+    $r = Run-Install @('-Project', $kit1, $mode)
+    Check "$mode refuses a kit 1.x project, changing nothing" ($r.Code -ne 0 -and $r.Output -match 'kit 1\.x' -and $r.Output -match 'CHANGELOG' -and
+        -not (Test-Path -LiteralPath (Join-Path $kit1 '.agents'))) $r.Output
+}
+
+Write-Output 'Migrate from the old layout'
+$oldLayout = Join-Path $base 'old-layout'
+New-Item -ItemType Directory -Path (Join-Path $oldLayout 'tools/workflow') | Out-Null
+Set-Content -LiteralPath (Join-Path $oldLayout 'CLAUDE.md') -Value 'Old rules.' -Encoding ascii
+$r = Run-Install @('-Project', $oldLayout, '-Migrate')
+$migrated = (Test-Path -LiteralPath (Join-Path $oldLayout '.agents/kit-settings.psd1')) -and
+    (Test-Path -LiteralPath (Join-Path $oldLayout '.agents/skills/code/SKILL.md')) -and (Test-Path -LiteralPath (Join-Path $oldLayout '.claude/skills/code/SKILL.md'))
+Check 'migrate adds the kit, its settings, and both skill copies' ($r.Code -eq 0 -and $migrated -and
+    (Get-Content -LiteralPath (Join-Path $oldLayout '.agents/kit/VERSION') -Raw).Trim() -eq $Version) $r.Output
+Check 'migrate leaves CLAUDE.md alone' ((Get-Content -LiteralPath (Join-Path $oldLayout 'CLAUDE.md') -Raw).Trim() -eq 'Old rules.')
 
 Write-Output 'Add-ons and profile'
 $withAddons = Join-Path $base 'with-addons'
@@ -148,16 +204,27 @@ $r = Run-Install @('-Project', $withAddons, '-Answers', $Answers, '-AddOns', 'cr
 Check 'install with add-ons succeeds' ($r.Code -eq 0) $r.Output
 Check 'add-on files copied' (Test-Path -LiteralPath (Join-Path $withAddons 'docs/LORE_BIBLE.md'))
 Check 'add-on file replaces the template''s' ((Get-Content -LiteralPath (Join-Path $withAddons '.gitattributes') -Raw) -match 'filter=lfs')
-Check 'CLAUDE.md lists the add-ons' ((Get-Content -LiteralPath (Join-Path $withAddons 'CLAUDE.md') -Raw) -match 'Add-ons:\*\* `creative-content`, `game`\.')
+Check 'AGENTS.md lists the add-ons' ((Get-Content -LiteralPath (Join-Path $withAddons 'AGENTS.md') -Raw) -match 'Add-ons:\*\* `creative-content`, `game`\.')
 Push-Location $withAddons
-$doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
+$doc = & $PSExe @PSArgs -File '.agents/kit/tools/check-docs.ps1' 2>&1 | Out-String
 Pop-Location
 Check 'doc check passes with add-ons' ($LASTEXITCODE -eq 0) $doc
+# AGENTS.md over the size Codex reads fails the doc check; a bad setting stops it cleanly.
+$settingsFile = Join-Path $withAddons '.agents/kit-settings.psd1'
+$settingsText = [System.IO.File]::ReadAllText($settingsFile)
+foreach ($c in @(@('100', 'AGENTS\.md is \d+ bytes, over the 100'), @("'many'", 'AgentsFileMaxBytes .* must be a whole number'))) {
+    Set-Content -LiteralPath $settingsFile -Value "@{ AgentsFileMaxBytes = $($c[0]) }" -Encoding ascii
+    Push-Location $withAddons
+    $doc = & $PSExe @PSArgs -File '.agents/kit/tools/check-docs.ps1' 2>&1 | Out-String
+    Pop-Location
+    Check "doc check with AgentsFileMaxBytes = $($c[0]) fails, saying why" ($LASTEXITCODE -ne 0 -and $doc -match $c[1]) $doc
+}
+[System.IO.File]::WriteAllText($settingsFile, $settingsText)
 foreach ($set in @('creative-content,game,unreal', 'unreal')) {
     $dir = Join-Path $base ('addons-' + ($set -replace ',', '-'))
     $r = Run-Install @('-Project', $dir, '-Answers', $Answers, '-AddOns', $set)
     Push-Location $dir
-    $doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
+    $doc = & $PSExe @PSArgs -File '.agents/kit/tools/check-docs.ps1' 2>&1 | Out-String
     Pop-Location
     Check "install with $set succeeds and its doc check passes" ($r.Code -eq 0 -and $LASTEXITCODE -eq 0) ($r.Output + $doc)
 }
@@ -165,7 +232,7 @@ $noOwner = Join-Path $base 'no-owner.psd1'
 (Get-Content -LiteralPath $Answers) | Where-Object { $_ -notmatch '^\s*OWNER\s*=' } | Set-Content -LiteralPath $noOwner -Encoding ascii
 $fromProfile = Join-Path $base 'from-profile'
 $r = Run-Install @('-Project', $fromProfile, '-Answers', $noOwner, '-ProfilePath', (Join-Path $KitRoot 'personal/example.psd1'))
-$claudeP = if (Test-Path -LiteralPath (Join-Path $fromProfile 'CLAUDE.md')) { Get-Content -LiteralPath (Join-Path $fromProfile 'CLAUDE.md') -Raw } else { '' }
+$claudeP = if (Test-Path -LiteralPath (Join-Path $fromProfile 'AGENTS.md')) { Get-Content -LiteralPath (Join-Path $fromProfile 'AGENTS.md') -Raw } else { '' }
 Check 'profile fills the owner and add-ons' ($r.Code -eq 0 -and $claudeP -match 'Owner:\*\* Sam\.' -and $claudeP -match 'Add-ons:\*\* `creative-content`\.') $r.Output
 $r = Run-Install @('-Project', (Join-Path $base 'no-profile'), '-Answers', $noOwner)
 Check 'without a profile, a missing owner stops install' ($r.Code -ne 0 -and $r.Output -match 'OWNER') $r.Output
@@ -173,34 +240,51 @@ Check 'without a profile, a missing owner stops install' ($r.Code -ne 0 -and $r.
 Write-Output 'Update'
 # Fake an older project: an edited kit file, a file the kit dropped, an old
 # version, plus project-owned changes that must survive.
-Add-Content -LiteralPath (Join-Path $project '.claude/kit/RULES.md') -Value 'local edit'
-Set-Content -LiteralPath (Join-Path $project '.claude/kit/dropped.txt') -Value 'old kit file'
-[System.IO.File]::WriteAllText((Join-Path $project '.claude/kit/VERSION'), "0.9.0`n")
+$agentsPath = Join-Path $project 'AGENTS.md'
+$agentsText = [System.IO.File]::ReadAllText($agentsPath)
+[System.IO.File]::WriteAllText($agentsPath, ($agentsText -replace '(<!-- kit-rules:start[^\n]*\n)', "`$1local edit`n"))
+Set-Content -LiteralPath (Join-Path $project '.agents/kit/tools/run-ps.sh') -Value 'local edit'
+Set-Content -LiteralPath (Join-Path $project '.agents/kit/dropped.txt') -Value 'old kit file'
+[System.IO.File]::WriteAllText((Join-Path $project '.agents/kit/VERSION'), "0.9.0`n")
 New-Item -ItemType Directory -Path (Join-Path $project '.claude/skills/mine') | Out-Null
 Set-Content -LiteralPath (Join-Path $project '.claude/skills/mine/SKILL.md') -Value "---`nname: mine`n---`nProject skill."
-Add-Content -LiteralPath (Join-Path $project 'CLAUDE.md') -Value 'Project note.'
+Add-Content -LiteralPath $agentsPath -Value 'Project note.'
 # A 1.3.0 project has none of 1.4.0's project-owned files, and no Code check row.
 foreach ($f in @('docs/CODE_STANDARDS.md', 'docs/LESSONS.md', '.claude/settings.json')) { Remove-Item -LiteralPath (Join-Path $project $f) }
 # Nor the /art skill, which came later.
-Remove-Item -LiteralPath (Join-Path $project '.claude/skills/art') -Recurse
-$claudePath = Join-Path $project 'CLAUDE.md'
-(Get-Content -LiteralPath $claudePath) | Where-Object { $_ -notmatch '^\| Code check \|' } | Set-Content -LiteralPath $claudePath -Encoding utf8
+foreach ($d in @('.agents/skills/art', '.claude/skills/art')) { Remove-Item -LiteralPath (Join-Path $project $d) -Recurse }
+(Get-Content -LiteralPath $agentsPath) | Where-Object { $_ -notmatch '^\| Code check \|' } | Set-Content -LiteralPath $agentsPath -Encoding utf8
 $before = Get-Hashes $project
+$agentsOriginal = [System.IO.File]::ReadAllText($agentsPath)
+$agentsBefore = Remove-RulesBlock $agentsOriginal
+# An AGENTS.md without the block stops the update before it changes anything.
+$noBlock = $agentsOriginal -replace '<!-- kit-rules:end -->', ''
+[System.IO.File]::WriteAllText($agentsPath, $noBlock)
+$r = Run-Install @('-Project', $project, '-Update')
+$unchanged = Get-Hashes $project
+$unchanged.Remove('AGENTS.md'); $kitStill = ($unchanged['.agents/kit/tools/run-ps.sh'] -eq $before['.agents/kit/tools/run-ps.sh'])
+Check 'update refuses an AGENTS.md without the kit rules block, changing nothing' ($r.Code -ne 0 -and $r.Output -match 'kit rules block' -and $kitStill -and
+    [System.IO.File]::ReadAllText($agentsPath) -eq $noBlock) $r.Output
+[System.IO.File]::WriteAllText($agentsPath, $agentsOriginal)
 $r = Run-Install @('-Project', $project, '-Update')
 Check 'update succeeds' ($r.Code -eq 0) $r.Output
 Check 'update prints the changelog' ($r.Output -match "## $([regex]::Escape($Version))")
 $after = Get-Hashes $project
-$templateRules = (Get-FileHash -LiteralPath (Join-Path $KitRoot 'template/dot-claude/kit/RULES.md')).Hash
-Check 'kit-owned file replaced' ($after['.claude/kit/RULES.md'] -eq $templateRules)
-Check 'dropped kit file removed' (-not $after.ContainsKey('.claude/kit/dropped.txt'))
-Check 'update adds a new kit skill folder' (Test-Path -LiteralPath (Join-Path $project '.claude/skills/art/recipe-template.md'))
-Check 'VERSION updated' ((Get-Content -LiteralPath (Join-Path $project '.claude/kit/VERSION') -Raw).Trim() -eq $Version)
-$kitOwned = '^\.claude/(kit/|skills/(' + ($Skills -join '|') + ')/)'
-$changed = @($before.Keys | Where-Object { $_ -notmatch $kitOwned -and $before[$_] -ne $after[$_] })
+$agentsAfter = [System.IO.File]::ReadAllText($agentsPath)
+Check 'kit rules block replaced' ((Get-RulesBlock $agentsAfter) -eq ($templateRules -replace '\r', ''))
+Check 'AGENTS.md outside the block unchanged' ((Remove-RulesBlock $agentsAfter) -eq $agentsBefore)
+$templateRunPs = (Get-FileHash -LiteralPath (Join-Path $KitRoot 'template/dot-agents/kit/tools/run-ps.sh')).Hash
+Check 'kit-owned file replaced' ($after['.agents/kit/tools/run-ps.sh'] -eq $templateRunPs)
+Check 'dropped kit file removed' (-not $after.ContainsKey('.agents/kit/dropped.txt'))
+Check 'update adds a new kit skill folder, in both skill folders' ((Test-Path -LiteralPath (Join-Path $project '.agents/skills/art/recipe-template.md')) -and
+    (Test-Path -LiteralPath (Join-Path $project '.claude/skills/art/recipe-template.md')))
+Check 'VERSION updated' ((Get-Content -LiteralPath (Join-Path $project '.agents/kit/VERSION') -Raw).Trim() -eq $Version)
+$kitOwned = '^\.(agents/kit/|(agents|claude)/skills/(' + ($Skills -join '|') + ')/)'
+$changed = @($before.Keys | Where-Object { $_ -notmatch $kitOwned -and $_ -ne 'AGENTS.md' -and $before[$_] -ne $after[$_] })
 Check 'project-owned files unchanged' ($changed.Count -eq 0) ($changed -join ', ')
 Check 'update adds no project-owned files' (-not (Test-Path -LiteralPath (Join-Path $project 'docs/CODE_STANDARDS.md')))
 Push-Location $project
-$doc = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
+$doc = & $PSExe @PSArgs -File '.agents/kit/tools/check-docs.ps1' 2>&1 | Out-String
 Pop-Location
 Check 'doc check passes in an updated older project' ($LASTEXITCODE -eq 0) $doc
 
@@ -231,6 +315,23 @@ git -C $project add CREDITS.md 2>&1 | Out-Null
 $r = Git-Commit 'Add logo'
 Check 'passes with the entry staged, ignoring unstaged files' ($r.Code -eq 0) $r.Output
 
+Write-Output 'Union merge of the add-only logs (one worktree per agent)'
+$decisions = Join-Path $project 'docs/DECISIONS.md'
+$main = (git -C $project rev-parse --abbrev-ref HEAD | Out-String).Trim()
+git -C $project checkout -q -b agent-a 2>&1 | Out-Null
+Add-Content -LiteralPath $decisions -Value '- Decision from agent A.'
+git -C $project add docs/DECISIONS.md 2>&1 | Out-Null
+$null = Git-Commit 'Agent A decision'
+git -C $project checkout -q $main 2>&1 | Out-Null
+Add-Content -LiteralPath $decisions -Value '- Decision from agent B.'
+git -C $project add docs/DECISIONS.md 2>&1 | Out-Null
+$null = Git-Commit 'Agent B decision'
+$out = git -C $project -c commit.gpgsign=false merge -q --no-edit agent-a 2>&1 | Out-String
+$mergeCode = $LASTEXITCODE
+$merged = [System.IO.File]::ReadAllText($decisions)
+$bothRows = $merged -match 'agent A' -and $merged -match 'agent B' -and $merged -notmatch '<<<<<<<'
+Check 'rows added on two branches both survive the merge' ($mergeCode -eq 0 -and $bothRows) $out
+
 Write-Output 'Code check'
 # Its own project, so the samples meet no other code. The samples are in tests/code-check/.
 $codeProject = Join-Path $base 'code-project'
@@ -243,8 +344,8 @@ git -C $codeProject init -q 2>&1 | Out-Null
 git -C $codeProject config user.name 'Kit Test'
 git -C $codeProject config user.email 'kit-test@example.invalid'
 function Run-CodeCheck([string]$Settings, [switch]$All) {
-    Set-Content -LiteralPath (Join-Path $codeProject '.claude/kit-settings.psd1') -Value "@{ $Settings }" -Encoding ascii
-    $codeArgs = @('-File', (Join-Path $codeProject '.claude/kit/tools/check-code.ps1'))
+    Set-Content -LiteralPath (Join-Path $codeProject '.agents/kit-settings.psd1') -Value "@{ $Settings }" -Encoding ascii
+    $codeArgs = @('-File', (Join-Path $codeProject '.agents/kit/tools/check-code.ps1'))
     if ($All) { $codeArgs += '-All' }
     $out = & $PSExe @PSArgs @codeArgs 2>&1 | Out-String
     return [pscustomobject]@{ Code = $LASTEXITCODE; Output = $out }
@@ -304,136 +405,8 @@ $r = Run-CodeCheck ''
 $newPart = ($r.Output -split 'Already in older code')[0]
 Check 'a new copy fails when its original changed too' ($r.Code -eq 1 -and $newPart -match 'src/a-solo\.ts:1\s+lines 1-9, 9 lines, repeat src/z-solo\.ts:1') $r.Output
 
-Write-Output 'Art scripts'
-# Their own project, in production, with the samples from tests/art/.
-$artProject = Join-Path $base 'art-project'
-$r = Run-Install @('-Project', $artProject, '-Answers', $Answers)
-Check 'install for the art scripts succeeds' ($r.Code -eq 0) $r.Output
-$samples = Join-Path $KitRoot 'tests/art'
-function Run-Art([string[]]$ArtArgs) {
-    Push-Location $artProject
-    $out = & $PSExe @PSArgs -File '.claude/kit/tools/art-list.ps1' @ArtArgs 2>&1 | Out-String
-    $code = $LASTEXITCODE
-    Pop-Location
-    return [pscustomobject]@{ Code = $code; Output = $out }
-}
-$r = Run-Art @('-Next', '1.1.1')
-Check 'helper says when there is no asset list yet' ($r.Code -eq 0 -and $r.Output -match 'No asset list yet') $r.Output
-$artDocs = Join-Path $artProject 'docs/art'
-New-Item -ItemType Directory -Path (Join-Path $artDocs 'assets') -Force | Out-Null
-$index = Get-Content -LiteralPath (Join-Path $artProject '.claude/skills/art/asset-list-template.md') -Encoding UTF8
-$index += @('| Farmhouse kitchen | [assets/kitchen.md](assets/kitchen.md) | 9 |', '| Pantry | [assets/pantry.md](assets/pantry.md) | 3 |')
-Set-Content -LiteralPath (Join-Path $artDocs 'ASSET_LIST.md') -Value $index -Encoding utf8
-Copy-Item -Path (Join-Path $samples 'kitchen.md'), (Join-Path $samples 'pantry.md') -Destination (Join-Path $artDocs 'assets')
-$r = Run-Art @('-Check')
-Check 'a list made from the template passes -Check' ($r.Code -eq 0 -and $r.Output -match 'PASSED: 12 rows in 2 group') $r.Output
-$r = Run-Art @('-Next', '1.1.1', '-Count', '3')
-Check '-Next puts rows waiting for review first, then rows to make' ($r.Output -match '(?s)Waiting for review.*kitchen chair.*To make \(2\).*fridge.*cereal box' -and
-    $r.Output -notmatch 'wall clock' -and $r.Output -match 'after this batch: 2') $r.Output
-$r = Run-Art @('-Next', '1.1.1')
-Check '-Next uses the default batch size' ($r.Output -match 'batch size 10' -and $r.Output -match 'oven \| stove' -and $r.Output -match 'after this batch: 0') $r.Output
-$artClaude = Join-Path $artProject 'CLAUDE.md'
-(Get-Content -LiteralPath $artClaude) -replace '\*\*Art batch size:\*\* 10', '**Art batch size:** 2' | Set-Content -LiteralPath $artClaude -Encoding utf8
-$r = Run-Art @('-Next', '1.1.1')
-Check '-Next reads "Art batch size" from CLAUDE.md' ($r.Output -match 'batch size 2' -and $r.Output -match 'fridge' -and $r.Output -notmatch 'cereal box') $r.Output
-$r = Run-Art @('-Find', 'CAN')
-Check '-Find matches names, ignoring case, with file and line' ($r.Output -match 'docs/art/assets/pantry\.md:7\s+\[Pantry\] milk can') $r.Output
-$r = Run-Art @('-Status', 'on hold')
-Check '-Status lists rows by status' ($r.Output -match ': 1' -and $r.Output -match 'spice rack') $r.Output
-$r = Run-Art @('-Status', 'done')
-Check '-Status refuses an unknown status' ($r.Code -eq 1) $r.Output
-$r = Run-Art @('-Summary', '1.1.1')
-Check '-Summary: art not finished while rows are to make or waiting' ($r.Output -match 'to make: 4' -and $r.Output -match 'Art finished: no') $r.Output
-$r = Run-Art @('-Summary', '1.1.2')
-Check '-Summary: finished, naming the rows that do not block' ($r.Output -match 'cut: 1 \(pantry shelf\)' -and
-    $r.Output -match 'sketch: 1 \(flour sack\)' -and $r.Output -match 'Art finished: yes') $r.Output
-Add-Content -LiteralPath (Join-Path $artDocs 'assets/pantry.md') -Value @(
-    '| fridge | prop model | - | - | 9.9.9 | done | x | - | - | - |')
-Set-Content -LiteralPath (Join-Path $artDocs 'assets/yard.md') -Value @('# Yard', '', '| Name | Status |', '| --- | --- |') -Encoding utf8
-$r = Run-Art @('-Check')
-Check '-Check finds each format problem' ($r.Code -eq 1 -and $r.Output -match 'pantry\.md:10\s+name "fridge" is also used' -and
-    $r.Output -match 'unknown status "done"' -and $r.Output -match 'tries "x"' -and $r.Output -match 'sub-step "9\.9\.9" is not in' -and
-    $r.Output -match 'says docs/art/assets/pantry\.md has 3 rows; it has 4' -and $r.Output -match 'yard\.md\s+is not in the contents' -and
-    $r.Output -match 'yard\.md:3\s+table has no column: Kind') $r.Output
-
-$scratch = Join-Path $artProject '.art-scratch'
-New-Item -ItemType Directory -Path $scratch | Out-Null
-Copy-Item -Path (Join-Path $samples '*') -Include '*.png', '*.wav', '*.webm' -Destination $scratch
-$csv = Join-Path $scratch 'sheet.csv'
-Set-Content -LiteralPath $csv -Encoding utf8 -Value @('Number,Label,File,Flag', '1,crate,.art-scratch/crate.png,', '2,creak,.art-scratch/creak.wav,',
-    '3,"spin, sign",.art-scratch/spin.webm,Stray text on frame 4')
-function Run-Sheet {
-    Push-Location $artProject
-    $sheetArgs = @('-List', '.art-scratch/sheet.csv', '-Out', '.art-scratch/sheet.html', '-Note', 'These are sketches.')
-    $out = & $PSExe @PSArgs -File '.claude/kit/tools/contact-sheet.ps1' @sheetArgs 2>&1 | Out-String
-    $code = $LASTEXITCODE
-    Pop-Location
-    $html = Get-Content -LiteralPath (Join-Path $scratch 'sheet.html') -Raw -Encoding UTF8
-    return [pscustomobject]@{ Code = $code; Output = $out; Html = $html }
-}
-$r = Run-Sheet
-Check 'contact sheet: an image, a sound and a clip, numbered and linked' ($r.Code -eq 0 -and $r.Html -match '<img src="crate\.png"' -and
-    $r.Html -match '<audio controls[^>]*src="creak\.wav"' -and $r.Html -match '<video controls[^>]*src="spin\.webm"' -and
-    $r.Html -match '<span class="num">3</span> spin, sign' -and $r.Html -match 'Stray text on frame 4' -and $r.Html -match 'These are sketches') $r.Output
-Add-Content -LiteralPath $csv -Value '4,gone,.art-scratch/gone.png,'
-$r = Run-Sheet
-Check 'contact sheet: a missing file is flagged and fails' ($r.Code -eq 1 -and $r.Output -match '4 \.art-scratch/gone\.png' -and $r.Html -match 'File not found') $r.Output
-Write-Output 'Art checks: doc check and license check'
-function Run-ArtDoc {
-    Push-Location $artProject
-    $out = & $PSExe @PSArgs -File '.claude/kit/tools/check-docs.ps1' 2>&1 | Out-String
-    $code = $LASTEXITCODE
-    Pop-Location
-    return [pscustomobject]@{ Code = $code; Output = $out }
-}
-$r = Run-ArtDoc
-Check 'doc check fails on asset list problems' ($r.Code -eq 1 -and $r.Output -match 'Asset list: docs/art/assets/pantry\.md:10\s+unknown status') $r.Output
-Remove-Item -LiteralPath (Join-Path $artDocs 'assets/yard.md')
-Copy-Item -LiteralPath (Join-Path $samples 'pantry.md') -Destination (Join-Path $artDocs 'assets') -Force
-$r = Run-ArtDoc
-Check 'doc check passes with a good asset list' ($r.Code -eq 0 -and $r.Output -match '\[OK\]\s+Asset list: 12 rows in 2 group') $r.Output
-$artStatus = Join-Path $artProject 'docs/ROADMAP_STATUS.md'
-$statusText = (Get-Content -LiteralPath $artStatus -Raw -Encoding UTF8) -replace '\*\*Stage:\*\* Pre-production', '**Stage:** Production'
-function Set-ArtStatus([string]$Next, [string]$ArtLine, [switch]$Tick) {
-    $t = $statusText -replace '\*\*Next sub-step:\*\*[^\r\n]*', ("**Next sub-step:** $Next" + $(if ($ArtLine) { "`n`n**Art in progress:** $ArtLine" }))
-    if ($Tick) { $t = $t -replace '- \[ \] 1\.1\.1 ', '- [x] 1.1.1 ' }
-    [System.IO.File]::WriteAllText($artStatus, $t)
-}
-Set-ArtStatus '1.1.1'
-$r = Run-ArtDoc
-Check 'without the line, "Next sub-step" is still the first open one' ($r.Code -eq 0 -and $r.Output -match 'next sub-step is 1\.1\.1') $r.Output
-Set-ArtStatus '1.1.2 (/plan-it 1.1.2)' '1.1.1'
-$r = Run-ArtDoc
-Check 'a valid "Art in progress" line passes' ($r.Code -eq 0 -and $r.Output -match 'next sub-step is 1\.1\.2, art in progress: 1\.1\.1') $r.Output
-Set-ArtStatus '1.1.1' '1.1.1'
-$r = Run-ArtDoc
-Check '"Next sub-step" must skip the sub-steps on the line' ($r.Code -eq 1 -and $r.Output -match 'first open one not on the "Art in progress" line is 1\.1\.2') $r.Output
-Set-ArtStatus '1.1.2' '1.1.1' -Tick
-$r = Run-ArtDoc
-Check 'a ticked sub-step on the line fails' ($r.Code -eq 1 -and $r.Output -match '1\.1\.1 is on the "Art in progress" line but is ticked') $r.Output
-
-git -C $artProject init -q 2>&1 | Out-Null
-git -C $artProject config user.name 'Kit Test'
-git -C $artProject config user.email 'kit-test@example.invalid'
-Add-Content -LiteralPath (Join-Path $artProject '.gitignore') -Value '.art-scratch/'
-Add-Content -LiteralPath (Join-Path $artProject 'CREDITS.md') -Value "`n## Own work`n`n- Files: ``Content/```n- License: owner's own work`n"
-git -C $artProject add -A 2>&1 | Out-Null
-git -C $artProject -c commit.gpgsign=false commit -q -m 'Art project' 2>&1 | Out-Null
-$generated = Join-Path $artProject 'Content/Props/Generated'
-New-Item -ItemType Directory -Path $generated -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $samples 'crate.png') -Destination $generated
-function Run-ArtCredits([string]$Settings) {
-    Set-Content -LiteralPath (Join-Path $artProject '.claude/kit-settings.psd1') -Value "@{ $Settings }" -Encoding ascii
-    $out = & $PSExe @PSArgs -File (Join-Path $artProject '.claude/kit/tools/check-credits.ps1') 2>&1 | Out-String
-    return [pscustomobject]@{ Code = $LASTEXITCODE; Output = $out }
-}
-$r = Run-ArtCredits ''
-Check 'without ArtCreditFolders, a broad own-work entry covers a generated file' ($r.Code -eq 0) $r.Output
-$r = Run-ArtCredits "ArtCreditFolders = @('Content/Props/Generated')"
-Check 'in an art folder, a broad entry no longer covers it' ($r.Code -eq 1 -and $r.Output -match 'Content/Props/Generated/crate\.png\s+\(asset file in art folder') $r.Output
-Add-Content -LiteralPath (Join-Path $artProject 'CREDITS.md') -Value "`n## Generated props`n`n- Files: ``Content/Props/Generated/```n- Generated with: a test tool`n- License: CC0`n"
-$r = Run-ArtCredits "ArtCreditFolders = @('Content/Props/Generated/')"
-Check 'an entry for the art folder covers it' ($r.Code -eq 0) $r.Output
+# The art scripts and checks live in their own file, to keep this one readable.
+. (Join-Path $PSScriptRoot 'test-install-art.ps1')
 $ErrorActionPreference = 'Stop'
 
 if ($WithClaude) {
@@ -445,7 +418,7 @@ if ($WithClaude) {
     }
     if (-not $exe) { Check 'claude found' $false 'no claude on PATH or in the desktop app' }
     else {
-        $prompt = 'Answer from your context only, without tools. Line 1: the project owner named in your project instructions. Line 2: YES if your instructions include the text "This file is kit-owned", else NO. Then every slash command or skill defined in this project''s .claude/skills folder, one name per line, and nothing else.'
+        $prompt = 'Answer from your context only, without tools. Line 1: the project owner named in your project instructions. Line 2: YES if your instructions include the text "This section is kit-owned", else NO. Then every slash command or skill defined in this project''s .claude/skills folder, one name per line, and nothing else.'
         Push-Location $project
         $answer = & $exe -p $prompt --model haiku --max-turns 1 2>&1 | Out-String
         Pop-Location
@@ -455,7 +428,7 @@ if ($WithClaude) {
         }
         else {
             Check 'session names the owner' ($answer -match 'Sam')
-            Check 'session loaded RULES.md through the import' ($answer -match 'YES')
+            Check 'session loaded the kit rules through AGENTS.md' ($answer -match 'YES')
             foreach ($s in $Skills + @('mine')) { Check "session sees /$s" ($answer -match "(?m)^\W*/?$([regex]::Escape($s))\W*$") }
         }
     }

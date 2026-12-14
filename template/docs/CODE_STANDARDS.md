@@ -4,11 +4,11 @@ How code is written here. `docs/ARCHITECTURE.md` says where code goes and what m
 
 ## 1. Hard limits
 
-The Code check (the "Checks" table in `CLAUDE.md`) enforces these. The numbers live in `.claude/kit-settings.psd1`, not here.
+The Code check (the "Checks" table in `AGENTS.md`) enforces these. The numbers live in `.agents/kit-settings.psd1`, not here.
 
 - **File length** (`MaxFileLines`), **function length** (`MaxFunctionLines`, counting lines that aren't blank or only comments), **line length** (`MaxLineLength`), and **duplicated blocks** (`MinDuplicateLines` matching lines in a row, within a file or across files).
 - **When a limit trips, split by job:** pull a helper out, move one job to its own file, or extract the shared part of a copy. Never squeeze code to pass, such as joining lines or cutting useful comments.
-- **Exceptions:** only with {{OWNER}}'s OK, a line in `CodeLimitExceptions` in `.claude/kit-settings.psd1`, and an entry in `docs/DECISIONS.md` saying why. Claude never adds one alone.
+- **Exceptions:** only with {{OWNER}}'s OK, a line in `CodeLimitExceptions` in `.agents/kit-settings.psd1`, and an entry in `docs/DECISIONS.md` saying why. The agent never adds one alone.
 
 ## 2. Languages and style guides
 
@@ -64,4 +64,4 @@ Concrete and checkable. These are the defaults; {{OWNER}} can change them.
 - No debug output, dead code, commented-out code, workarounds that are no longer needed, or two ways of doing the same thing.
 - Comments that explain why, not what, kept short and plain. A comment the change made stale is fixed.
 - `docs/ARCHITECTURE.md` updated for any system change, and a fix log entry for each round of fixes.
-- Credits done for anything third-party ("Dependencies" in `CLAUDE.md`).
+- Credits done for anything third-party ("Dependencies" in `AGENTS.md`).

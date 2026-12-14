@@ -2,21 +2,21 @@
 
 For an Unreal Engine 5 project: build, test, and asset checks; suggested principles, code standards, and architecture for pre-production to confirm; the license check set up for Unreal's assets and plugins; and Git LFS and ignore rules. For an Unreal game, pick `creative-content`, `game`, and `unreal`. Don't pick it with `unity`.
 
-Pick it when installing (`/setup`, or `-AddOns creative-content,game,unreal`). `/setup` makes the changes below. By hand, or for a project installed without it, ask Claude in the project: "Apply the Unreal add-on, following `addons/unreal/README.md` in the kit."
+Pick it when installing (`/setup`, or `-AddOns creative-content,game,unreal`). `/setup` makes the changes below. By hand, or for a project installed without it, ask the agent in the project: "Apply the Unreal add-on, following `addons/unreal/README.md` in the kit."
 
-It changes only files the project owns: `CLAUDE.md`, `.claude/kit-settings.psd1`, `CREDITS.md`, `docs/CODE_STANDARDS.md`, `docs/ARCHITECTURE.md`, `.gitattributes`, and `.gitignore`. It ships no files. Create a file that doesn't exist yet. In one that does, add these changes and keep everything else.
+It changes only files the project owns: `AGENTS.md`, `.agents/kit-settings.psd1`, `CREDITS.md`, `docs/CODE_STANDARDS.md`, `docs/ARCHITECTURE.md`, `.gitattributes`, and `.gitignore`. It ships no files. Create a file that doesn't exist yet. In one that does, add these changes and keep everything else.
 
 **Placeholders.** The commands are templates. Replace `<EngineDir>` with the engine's folder (such as `C:\Program Files\Epic Games\UE_5.8`), `<ProjectDir>` with the folder that holds the `.uproject` file, and `<ProjectName>` with that file's name without `.uproject`. Lines marked "Check this" weren't confirmed in Epic's docs for every 5.x version: confirm them on the project's first sub-step that uses them.
 
 **Suggested defaults.** The technical principles in section 1, and sections 2 and 3, offer defaults for pre-production. Put each one after its `TODO-DESIGN:` marker and keep the marker, such as `TODO-DESIGN: confirm: Gameplay logic lives in C++...`. `/pre-pro` then goes through them with the owner, who confirms, changes, or drops each one, and removes the marker.
 
-## 1. Change `CLAUDE.md`
+## 1. Change `AGENTS.md`
 
 In "Kit settings", the "Add-ons" line lists `unreal`.
 
 **Under "Project rules",** add:
 
-> - **Rule 8, for Unreal assets:** Claude can't edit `.uasset` or `.umap` files, which are binary. Asset work is done one of two ways: an editor Python script that Claude writes (the Python Editor Script Plugin), run by the commandlet `"<EngineDir>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<ProjectDir>\<ProjectName>.uproject" -run=pythonscript -script="<path to the .py file>"` or by the owner in the editor (File > Execute Python Script); or exact click steps for the owner, written as rule 8 says. Epic's Unreal MCP plugin is experimental, so the workflow never depends on it. Trying it in a prototype is fine.
+> - **Rule 8, for Unreal assets:** the agent can't edit `.uasset` or `.umap` files, which are binary. Asset work is done one of two ways: an editor Python script that the agent writes (the Python Editor Script Plugin), run by the commandlet `"<EngineDir>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<ProjectDir>\<ProjectName>.uproject" -run=pythonscript -script="<path to the .py file>"` or by the owner in the editor (File > Execute Python Script); or exact click steps for the owner, written as rule 8 says. Epic's Unreal MCP plugin is experimental, so the workflow never depends on it. Trying it in a prototype is fine.
 
 **Under "Project additions to the commands,"** add these lines to each command's bullet, replacing its "None." (another add-on, such as `game`, may already have added lines there; keep them). Add a bullet for a command that has none:
 
@@ -96,10 +96,10 @@ Suggested defaults for pre-production (see "Suggested defaults" above).
 **"Repo map":** the repo map lists only folders that exist, so add this as a marker under its table, and turn each line into a row when its folder is first created:
 
 > TODO-DESIGN: confirm the planned layout:
-> - `Source/<ProjectName>/`: the core module, code every feature may use. Owner system: Core. Claude may edit: Yes.
-> - `Plugins/GameFeatures/<Feature>/`: one Game Feature plugin per feature, with its code, content, and data. Owner system: that feature. Claude may edit: Yes.
-> - `Content/<ProjectName>/`: the project's own assets. Owner system: by folder. Claude may edit: Ask first (assets change through scripts or the owner's steps).
-> - `Config/`: engine and project settings (`.ini`). Owner system: none. Claude may edit: Ask first.
+> - `Source/<ProjectName>/`: the core module, code every feature may use. Owner system: Core. The agent may edit: Yes.
+> - `Plugins/GameFeatures/<Feature>/`: one Game Feature plugin per feature, with its code, content, and data. Owner system: that feature. The agent may edit: Yes.
+> - `Content/<ProjectName>/`: the project's own assets. Owner system: by folder. The agent may edit: Ask first (assets change through scripts or the owner's steps).
+> - `Config/`: engine and project settings (`.ini`). Owner system: none. The agent may edit: Ask first.
 
 **"Big rules",** examples:
 
@@ -114,7 +114,7 @@ Suggested defaults for pre-production (see "Suggested defaults" above).
 
 ## 4. Change the check settings
 
-In `.claude/kit-settings.psd1`, add these lines inside the `@{ }`. If another add-on already set one of them, add to its list instead. With the game add-on, these replace its Godot example lines (its section 4).
+In `.agents/kit-settings.psd1`, add these lines inside the `@{ }`. If another add-on already set one of them, add to its list instead. With the game add-on, these replace its Godot example lines (its section 4).
 
 ```
 ExtraAssetExtensions = @('.uasset', '.umap')
@@ -142,7 +142,7 @@ Every `.uasset` and `.umap` counts as an asset, and the license check treats any
 ```
 
 - The two `__External...__` folders hold the files One File Per Actor saves for the project's own levels (section 2). Check this: confirm the folder names after saving the first level.
-- **Generated art.** The entry also covers what `/art` saves in these folders, so a generated asset there would pass with no "Generated with" entry. Once the art recipe names the folders `/art` saves to, list them as `ArtCreditFolders` in `.claude/kit-settings.psd1`, such as `ArtCreditFolders = @('Content/<ProjectName>/Generated/')`. Inside them, this entry no longer counts: each needs an entry for its folder or files.
+- **Generated art.** The entry also covers what `/art` saves in these folders, so a generated asset there would pass with no "Generated with" entry. Once the art recipe names the folders `/art` saves to, list them as `ArtCreditFolders` in `.agents/kit-settings.psd1`, such as `ArtCreditFolders = @('Content/<ProjectName>/Generated/')`. Inside them, this entry no longer counts: each needs an entry for its folder or files.
 - **Keep outside files out of these folders.** The entry covers everything in them, so a third-party asset copied in would pass unseen. Outside content packs go in their own folder under `Content/`, such as `Content/<PackName>/`, and outside plugins in `Plugins/<PluginName>/`, each with its own entry.
 - **Why not change the vendor folders instead:** taking `plugins` off the vendor folder list would let every outside plugin pass with no entry.
 - **Epic's content:** Lyra, Epic's sample game, shows the patterns in section 2 well. Copy its patterns, not its code or content. Lyra, Fab content, and Epic's samples and Starter Content come under Epic's own license terms, which aren't on rule 6's list, so using any of them needs the owner's OK first and its own `CREDITS.md` entry.

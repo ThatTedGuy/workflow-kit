@@ -2,7 +2,7 @@
 
 Progress against the roadmap in [DESIGN.md](DESIGN.md). Tick a sub-step `[x]` in the same commit as its work. Tick a step's "Done when" line only once it is true. Lines that {{OWNER}} must check personally say "({{OWNER}} verifies)". A project that starts with a finished design doc skips pre-production: it writes Production on the Stage line, and its first sub-step on the Next sub-step line, such as `1.1.1 — <name> (/plan-it 1.1.1)`.
 
-**Stage:** Pre-production (RULES.md, "Stages").
+**Stage:** Pre-production (kit rules, "Stages").
 
 **Next sub-step:** none yet: see the checklist below.
 
@@ -17,8 +17,8 @@ Progress against the roadmap in [DESIGN.md](DESIGN.md). Tick a sub-step `[x]` in
 - [ ] Core systems designed, one section each
 - [ ] Stack or engine chosen, with the decision logged in `docs/DECISIONS.md`
 - [ ] Prototypes answered the riskiest questions (or none were needed)
-- [ ] Technical principles written, here and in `CLAUDE.md`
-- [ ] `CLAUDE.md`'s `TODO-DESIGN:` markers filled in: where things stand, Checks, Environment
+- [ ] Technical principles written, here and in `AGENTS.md`
+- [ ] `AGENTS.md`'s `TODO-DESIGN:` markers filled in: where things stand, Checks, Environment
 - [ ] `docs/ARCHITECTURE.md`'s `TODO-DESIGN:` markers filled in: "At a glance", "Big rules", and "Boundaries and layers"
 - [ ] `docs/CODE_STANDARDS.md`'s `TODO-DESIGN:` markers filled in from the stack's usual style guide, and approved by {{OWNER}}
 - [ ] Roadmap written: phases through polish and the v1 release, every step with a "Done when" line, and every phase with a gate

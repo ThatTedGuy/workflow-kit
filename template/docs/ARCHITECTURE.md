@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}} — Architecture
 
-How the code is built right now: its systems, what each one may talk to, and where its data lives. `docs/DESIGN.md` says what the code should do; this doc says what is. Claude keeps it current: any change that adds, removes, renames, or reconnects a system updates this doc in the same commit. {{OWNER}} settles the stack and the big rules in pre-production.
+How the code is built right now: its systems, what each one may talk to, and where its data lives. `docs/DESIGN.md` says what the code should do; this doc says what is. The agent keeps it current: any change that adds, removes, renames, or reconnects a system updates this doc in the same commit. {{OWNER}} settles the stack and the big rules in pre-production.
 
 ## Contents
 
@@ -42,11 +42,11 @@ Three to five rules that must never break. Each one should be checkable by readi
 
 One row per top folder. Rows are added as folders are created.
 
-| Folder | What lives here | Owner system | Claude may edit? |
+| Folder | What lives here | Owner system | The agent may edit? |
 | --- | --- | --- | --- |
 | `docs/` | Project docs | None | Yes |
 
-"Claude may edit?" is Yes, Ask first, or Never. Generated output, vendored code, and third-party packages are usually Never.
+"The agent may edit?" is Yes, Ask first, or Never. Generated output, vendored code, and third-party packages are usually Never.
 
 ## 4. Systems index
 
@@ -123,7 +123,7 @@ One row per kind of data file. Rows are added when the first file of that kind i
 | Data | Format | Location | Hand-written or generated | Written by | Read by | Format check |
 | --- | --- | --- | --- | --- | --- | --- |
 
-For example: item definitions, YAML, `data/items/`, hand-written, {{OWNER}} or Claude, the inventory system, a schema check in the tests. Or: user settings, JSON, the user's app data folder, generated, the settings system, every system at startup, a version field checked on load.
+For example: item definitions, YAML, `data/items/`, hand-written, {{OWNER}} or the agent, the inventory system, a schema check in the tests. Or: user settings, JSON, the user's app data folder, generated, the settings system, every system at startup, a version field checked on load.
 
 ## 9. Execution order and timing
 
@@ -157,7 +157,7 @@ Known shortcuts, weak spots, and risks in the code. Rows are added when one is f
 
 ## 13. Fix log
 
-Fixes to the code, one entry per round of fixes (one commit each), newest first, so a new fix can replace an earlier one instead of stacking on it ("No piled fixes" under "Code conventions" in `CLAUDE.md`). Before fixing anything, read the entries for the same area.
+Fixes to the code, one entry per round of fixes (one commit each), newest first, so a new fix can replace an earlier one instead of stacking on it ("No piled fixes" under "Code conventions" in `AGENTS.md`). Before fixing anything, read the entries for the same area.
 
 | Date | Area (system, file) | What changed | Why (the cause) | Replaces or removes | Commit |
 | --- | --- | --- | --- | --- | --- |

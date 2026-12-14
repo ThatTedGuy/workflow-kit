@@ -28,7 +28,7 @@ If `personal/profile.psd1` exists, read it. Its owner, Kit settings and add-ons 
    - Multiple-choice questions: `on` (Recommended: clickable options) or `off` (questions in chat as a numbered list).
 5. **Add-ons** (list the folders in `addons/`, with each README's first paragraph as the description). A question holds at most 4 options, so ask two multi-select questions in the same prompt:
    - **Kind of project:**
-     - `creative-content`: the owner writes the names, user-facing text and story, and Claude uses placeholders.
+     - `creative-content`: the owner writes the names, user-facing text and story, and the agent uses placeholders.
      - `game`: lore, the AI-content rule, a performance budget, Git LFS. Needs `creative-content`.
      - `unity`: Unity's file and package types for the license check. Recommend it when the folder has `ProjectSettings/ProjectVersion.txt`.
      - `unreal`: Unreal Engine 5's checks, suggested defaults, and Git setup. Recommend it when the folder has a `.uproject` file.
@@ -42,12 +42,12 @@ If `personal/profile.psd1` exists, read it. Its owner, Kit settings and add-ons 
 
 ## 3. Existing project: make room
 
-Install refuses to overwrite a file. For an existing project, list which of the template's files already exist there (`CLAUDE.md`, `CREDITS.md`, `.gitattributes`, `.githooks/pre-commit`, and anything under `docs/` or `prototypes/` with the same name). For each, ask the owner:
+Install refuses to overwrite a file. For an existing project, list which of the template's files already exist there (`AGENTS.md`, `CLAUDE.md`, `CREDITS.md`, `.gitattributes`, `.githooks/pre-commit`, and anything under `docs/` or `prototypes/` with the same name). For each, ask the owner:
 
-- **Move it to `docs/preprod/existing/` (Recommended):** the retrofit step reads it and carries over what matters. An old `CLAUDE.md` is the most important one.
+- **Move it to `docs/preprod/existing/` (Recommended):** the retrofit step reads it and carries over what matters. An old `CLAUDE.md` or `AGENTS.md` is the most important one.
 - **Stop setup,** so the owner can sort it out first.
 
-`.claude/settings.json` is the exception: install leaves the project's own copy in place. After install (step 4), show the owner the two settings from the kit's `template/dot-claude/settings.json`, `autoMemoryEnabled: false` and `autoCompactWindow: 400000`, and what each does (no automatic memory, since the docs and `docs/LESSONS.md` are the reviewed homes for what Claude learns; compacting before a session runs very long). With the owner's OK, add both keys to the project's file and keep everything else in it. If it already sets either key, ask which value to keep.
+`.claude/settings.json` and `.gemini/settings.json` are the exceptions: install leaves the project's own copy in place. After install (step 4), show the owner the two settings from the kit's `template/dot-claude/settings.json`, `autoMemoryEnabled: false` and `autoCompactWindow: 400000`, and what each does (no automatic memory, since the docs and `docs/LESSONS.md` are the reviewed homes for what the agent learns; compacting before a session runs very long). For `.gemini/settings.json`, the setting is `context.fileName` set to `AGENTS.md`, so Gemini CLI reads the project's rules. With the owner's OK, add the keys to the project's file and keep everything else in it. If it already sets one, ask which value to keep.
 
 If the project has uncommitted changes (`git status`), say so and recommend committing them first, so the setup is easy to review.
 
@@ -59,7 +59,7 @@ If the project has uncommitted changes (`git status`), say so and recommend comm
 
 ## 5. Apply the add-ons
 
-For each add-on, in the order its "Needs" requires (`creative-content` before `game`), read its `README.md` and make every change it lists in the project: `CLAUDE.md`, `.claude/kit-settings.psd1`, `docs/ROADMAP_STATUS.md`, and any other project-owned file it names. Install already copied its files. Don't edit the project's kit-owned files (`.claude/kit/`, the kit's skills).
+For each add-on, in the order its "Needs" requires (`creative-content` before `game`), read its `README.md` and make every change it lists in the project: `AGENTS.md`, `.agents/kit-settings.psd1`, `docs/ROADMAP_STATUS.md`, and any other project-owned file it names. Install already copied its files. Don't edit the project's kit-owned files (`.agents/kit/`, the kit's skills).
 
 An engine add-on's README suggests defaults for the technical principles, `docs/CODE_STANDARDS.md`, and `docs/ARCHITECTURE.md`. Put each after its `TODO-DESIGN:` marker and keep the marker, as the README says, then show the owner the code standards. They stay proposals until `/pre-pro` goes through them with the owner.
 
@@ -77,7 +77,7 @@ Add this as the first item of the pre-production checklist in the project's `doc
 
 ## 8. Check
 
-Run the project's Doc check, using the command in its `CLAUDE.md` "Checks" table, from the project folder. It must report 0 problems. Fix any problem in a file setup wrote, and run it again. `TODO-DESIGN` markers are expected: pre-production fills them.
+Run the project's Doc check, using the command in its `AGENTS.md` "Checks" table, from the project folder. It must report 0 problems. Fix any problem in a file setup wrote, and run it again. `TODO-DESIGN` markers are expected: pre-production fills them.
 
 ## 9. Tell the owner
 
@@ -85,5 +85,5 @@ In plain language:
 
 - What was installed, with which add-ons and settings, and where the answers file is.
 - What was moved aside, if anything.
-- **Next:** open the project folder in Claude Code, in a new session. A new project starts with `/pre-pro`; an existing one with `/pre-pro retrofit`.
+- **Next:** open the project folder in a new session of any agent the kit supports: Claude Code, Codex, Gemini CLI, Antigravity, or opencode. A new project starts with `/pre-pro`; an existing one with `/pre-pro retrofit` (each tool calls commands its own way: the kit rules, "Calling a command").
 - How to test it: in that session, type `/` and see the kit's commands listed.

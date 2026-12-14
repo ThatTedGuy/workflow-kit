@@ -4,9 +4,16 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
+# Add-only logs: rows added in two branches or worktrees (one per agent) both
+# survive a merge instead of conflicting. Check a merged log for a row that
+# shows up twice, such as one edited on one side.
+docs/DECISIONS.md merge=union
+docs/AFTER_V1.md merge=union
+CREDITS.md merge=union
+
 # Git LFS: big binary files. Rules go by file type, not folder, so they
 # work wherever a file lands. Every type here must also be on the asset
-# list the license check uses (ExtraAssetExtensions in .claude/kit-settings.psd1
+# list the license check uses (ExtraAssetExtensions in .agents/kit-settings.psd1
 # for the engine's types). That list has more types, such
 # as .svg, video, and libraries, which stay out of LFS. Run
 # `git lfs install --local` once in a fresh clone.
