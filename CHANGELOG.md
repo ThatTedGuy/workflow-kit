@@ -7,6 +7,16 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## Unreleased
+
+### Added
+
+- **Game add-on:** `UI_GUIDE.md` section 2 has a new anti-pillar, X10 "Swapped default": one default replaced by the next well-known "tasteful" one, such as cream with terracotta. The anti-pillars paragraph adds that a screen can match none of them and still look like a template if only its colors and fonts were swapped, so its look should come from the game's world and `docs/ART_BIBLE.md`. The "Default look" visual check now asks about X1 to X10.
+
+### Manual steps
+
+- With the game add-on, optional: in `docs/UI_GUIDE.md` section 2, copy the X10 row and the new sentences after "Mark the ones this game must avoid and add the project's own." from the kit's `addons/game/files/docs/UI_GUIDE.md`, and change "X1 to X9" to "X1 to X10" in the "Default look" visual check.
+
 ## 1.5.0 — 2026-12-11
 
 ### Kit-owned changes

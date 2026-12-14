@@ -57,7 +57,7 @@ How the game's interface looks and behaves, down to rules a check can enforce. C
 | U3 | e.g. Fast | Any common action in 2 clicks or fewer | OPEN |
 | U4 | | | OPEN |
 
-**Anti-pillars.** Generic UI usually comes from defaults nobody chose, not from any one style ([SaaS UI guide](https://www.saasui.design/blog/saas-ui-looks-ai-generated); mixed icon sets from the [Hallmark AI UI tells catalogue](https://instagit.com/Nutlope/hallmark/hallmark-anti-patterns-detected.md)). Mark the ones this game must avoid and add the project's own.
+**Anti-pillars.** Generic UI usually comes from defaults nobody chose, not from any one style ([SaaS UI guide](https://www.saasui.design/blog/saas-ui-looks-ai-generated); mixed icon sets from the [Hallmark AI UI tells catalogue](https://instagit.com/Nutlope/hallmark/hallmark-anti-patterns-detected.md)). Mark the ones this game must avoid and add the project's own. A screen can match none of these and still look like a template, if only its colors and fonts were swapped ([avoid-ai-design](https://github.com/funboy322/avoid-ai-design)). Its look should come from this game's world and `docs/ART_BIBLE.md`.
 
 | # | Never | How to spot it | Status |
 | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ How the game's interface looks and behaves, down to rules a check can enforce. C
 | X7 | Missing states | Buttons that don't react to hover, press, focus, or disabled | OPEN |
 | X8 | Placeholder text at release | Lorem ipsum, "Item Name", "Description here", stock names, or a `TODO-TEXT` left in a release build | OPEN |
 | X9 | Rainbow color coding | Many unrelated accent colors with no meaning | OPEN |
+| X10 | Swapped default | One default replaced by the next well-known one: a "tasteful" palette or font many other products use, such as cream with terracotta or near black with one acid green accent | OPEN |
 
 ## 3. References
 
@@ -321,7 +322,7 @@ Visual checks:
 | Check | Question | Pass or fail | Notes |
 | --- | --- | --- | --- |
 | Pillars | Does it show U1 to U4? | | |
-| Default look | Does anything match X1 to X9? | | |
+| Default look | Does anything match X1 to X10? | | |
 | Hierarchy | Is the most important thing on screen clear at a glance? | | |
 | Alignment | Does everything sit on the grid and the spacing scale? | | |
 | Readability | Is all text readable at 720p and at the viewing distance? | | |
