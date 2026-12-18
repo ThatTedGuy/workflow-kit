@@ -19,7 +19,7 @@ Contents: Concept · Gameplay · Presentation · Technical
   - Core fantasy: who does the player get to be?
   - Basics: genre, perspective (side, top-down, isometric, first or third person), 2D or 3D, single-player or multiplayer, session length, total playtime, tone in a few words, rating target, and who the game is for.
   - Pillars: 3 to 5, each with what it means in practice and one feature that serves it. Anti-pillars: what the game is not, on purpose.
-  - Reality check: hours a week, time to a playable prototype and to a finished game, team, skills to learn or cover with placeholders, and what {{OWNER}} is willing to cut.
+  - Reality check: hours a week, time to a playable prototype (the core loop working end to end, with placeholder art allowed) and to a finished game, team, skills to learn or cover with placeholders, and what {{OWNER}} is willing to cut.
 
 ## Gameplay
 

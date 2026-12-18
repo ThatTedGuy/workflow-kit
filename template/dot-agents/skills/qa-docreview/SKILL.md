@@ -42,7 +42,7 @@ For everything built so far, or for the focus area, compare the code with `docs/
 For each mismatch, quote the `DESIGN.md` line and give the file and line in the code. Then say which side looks wrong:
 
 - **The code:** the agent fixes it.
-- **The design doc:** only the owner can change it.
+- **The design doc:** only the owner can change it. Recommend `/replan` for the change.
 
 ## 3. QA
 
@@ -85,6 +85,8 @@ Check each finding the subagent returns against the file and line it names befor
 
 Mark each condition in the gate line PASS, FAIL, or "the owner verifies", with the evidence. Do the same for the "Done when" line of every step in the phase, and for the code health condition (section 4): PASS when no blocker or major code health finding is open, or each one is accepted as tech debt.
 
+**Trying the build** (kit rules, "Playable early"). The report gives the owner a short checklist for the gate's "tried the build" condition, in the rule 8 style: how to run the build, what to try, and what they should see. The condition stays "the owner verifies" until the owner confirms they tried it, and the gate can't pass without it. That holds for a gate line that doesn't name the condition yet, from a roadmap drafted before the rule: add it to the report's gate table all the same, and note that `/replan` can add it to the gate line. Problems the owner reports while trying the build become findings, like any other.
+
 **Workflow review.** Look back at how the phase's work went, not the work itself. Search the phase's plans and QA reports (their "Coding notes", "Fixes made", and "Review notes"), the decision log, and `git log` for:
 
 - Sessions that ran long: build parts that hit the checkpoint, or sub-steps that needed extra `/code` sessions.
@@ -119,6 +121,6 @@ Tell the owner, in plain language:
 - At a gate or a code health review, the code health verdict.
 - At a gate with art: the count and names of sketch and on-hold rows, from "Art waiting on the owner".
 - Anything blocking.
-- The items only the owner can do: design doc changes, creative content, hands-on testing, and approvals.
+- The items only the owner can do: design doc changes (through `/replan`), creative content, hands-on testing, such as trying the build at a gate, and approvals.
 
 Next, `/code <report name>` fixes the agent's items, then `/review-fix-commit` commits them. Art findings go to `/art <report name>`, which commits its own fixes.

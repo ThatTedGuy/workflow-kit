@@ -15,7 +15,7 @@ $ErrorActionPreference = 'Stop'
 $KitRoot = Split-Path -Parent $PSScriptRoot
 $Install = Join-Path $PSScriptRoot 'install.ps1'
 $Answers = Join-Path $KitRoot 'tests/sample-answers.psd1'
-$Skills = @('art', 'code', 'plan-it', 'pre-pro', 'qa-docreview', 'quick-fix', 'review-fix-commit', 'talk')
+$Skills = @('art', 'code', 'plan-it', 'pre-pro', 'qa-docreview', 'quick-fix', 'replan', 'review-fix-commit', 'talk')
 $Version = (Get-Content -LiteralPath (Join-Path $KitRoot 'VERSION') -Raw).Trim()
 
 $base = Join-Path ([System.IO.Path]::GetTempPath()) 'kit-install-test'
@@ -87,9 +87,11 @@ try { $settingsJson = Get-Content -LiteralPath (Join-Path $project '.claude/sett
 Check '.claude/settings.json parses, with both keys' ($settingsJson -and $settingsJson.autoMemoryEnabled -eq $false -and $settingsJson.autoCompactWindow -eq 400000)
 Check 'VERSION written' ((Get-Content -LiteralPath (Join-Path $project '.agents/kit/VERSION') -Raw).Trim() -eq $Version)
 foreach ($s in $Skills) {
-    $skill = Join-Path $project ".agents/skills/$s/SKILL.md"
-    $ok = (Test-Path -LiteralPath $skill) -and ((Get-Content -LiteralPath $skill -TotalCount 5) -contains "name: $s")
-    Check "command /$s present" $ok
+    foreach ($folder in @('.agents/skills', '.claude/skills')) {
+        $skill = Join-Path $project "$folder/$s/SKILL.md"
+        $ok = (Test-Path -LiteralPath $skill) -and ((Get-Content -LiteralPath $skill -TotalCount 5) -contains "name: $s")
+        Check "command /$s present in $folder" $ok
+    }
 }
 # Claude Code reads only .claude/skills, so it gets an identical copy of each kit skill.
 $agentsSkills = Get-Hashes (Join-Path $project '.agents/skills')
@@ -105,6 +107,37 @@ $docCode = $LASTEXITCODE
 Pop-Location
 Check 'doc check passes' ($docCode -eq 0) $doc
 $doc.TrimEnd() -split '\r?\n' | ForEach-Object { Write-Output "        $_" }
+
+Write-Output 'Doc check on a roadmap /replan changed'
+$replanDir = Join-Path $base 'replan'
+$r = Run-Install @('-Project', $replanDir, '-Answers', $Answers)
+Check 'install for the roadmap test succeeds' ($r.Code -eq 0) $r.Output
+# The phases come from tests/roadmap/ (its README says what each sample tests).
+$samples = Join-Path $KitRoot 'tests/roadmap'
+$designRoadmap = [System.IO.File]::ReadAllText((Join-Path $samples 'design.md'))
+$statusRoadmap = [System.IO.File]::ReadAllText((Join-Path $samples 'status.md'))
+$designFile = Join-Path $replanDir 'docs/DESIGN.md'
+$statusFile = Join-Path $replanDir 'docs/ROADMAP_STATUS.md'
+$designText = [System.IO.File]::ReadAllText($designFile) -replace '(?s)### Phase 1 .*?(?=## Updates after v1)', $designRoadmap
+[System.IO.File]::WriteAllText($designFile, $designText)
+$statusText = [System.IO.File]::ReadAllText($statusFile) -replace '(?s)## Phase 1 .*?(?=## Updates after v1)', $statusRoadmap `
+    -replace '\*\*Stage:\*\* Pre-production', '**Stage:** Production' `
+    -replace '\*\*Next sub-step:\*\*[^\r\n]*', '**Next sub-step:** 2.1.4 Jump (/plan-it 2.1.4)'
+$roadmapCases = @(
+    @('passes IDs out of numeric order, a cut ID, and a moved phase', $statusText, 0, 'Roadmap sync: 6 sub-steps, 4 steps, and 4 gates match'),
+    @('still fails the status in another order than DESIGN.md',
+        ($statusText -replace '(- \[ \] 2\.1\.4 Jump)(\r?\n)(- \[ \] 2\.1\.2 Run)', '$3$2$1'), 1, 'different order in ROADMAP_STATUS\.md'),
+    @('still fails a Next sub-step that follows numeric order instead',
+        ($statusText -replace '\*\*Next sub-step:\*\* 2\.1\.4', '**Next sub-step:** 2.1.2'), 1, 'the first open one is 2\.1\.4')
+)
+foreach ($c in $roadmapCases) {
+    [System.IO.File]::WriteAllText($statusFile, $c[1])
+    Push-Location $replanDir
+    $doc = & $PSExe @PSArgs -File '.agents/kit/tools/check-docs.ps1' 2>&1 | Out-String
+    $docCode = $LASTEXITCODE
+    Pop-Location
+    Check "doc check $($c[0])" ($docCode -eq $c[2] -and $doc -match $c[3]) $doc
+}
 
 Write-Output '/talk guard in the installed project'
 # Exit 0 lets the tool call run; exit 2 blocks it.

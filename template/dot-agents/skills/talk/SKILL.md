@@ -43,6 +43,6 @@ When the owner is done, or asks for it, end with these four lists. Write "None" 
 1. **Ideas to park:** each idea, and whether it's now in `docs/AFTER_V1.md`.
 2. **Decisions made:** each decision, and whether it's now in `docs/DECISIONS.md`. Asset list changes made go here too.
 3. **Open questions:** what's still undecided, and who answers it.
-4. **Design doc notes:** anything in `docs/DESIGN.md` that looks wrong or out of date, quoting the line. Only the owner changes it.
+4. **Design doc notes:** anything in `docs/DESIGN.md` that looks wrong or out of date, quoting the line. Only the owner changes it, through `/replan` (`/pre-pro` in Pre-production).
 
-Then name the command that fits the next move, such as `/pre-pro`, `/plan-it`, `/quick-fix` or `/qa-docreview`, to run in a new session.
+Then name the command that fits the next move, such as `/pre-pro`, `/plan-it`, `/replan`, `/quick-fix` or `/qa-docreview`, to run in a new session. When there are design doc notes the owner wants acted on, that's `/replan`.

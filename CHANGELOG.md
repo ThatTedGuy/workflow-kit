@@ -7,6 +7,37 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 2.1.0 — 2026-12-18
+
+A new command, `/replan`, for changing the plan once production starts, and roadmaps that reach a playable build early, with a build to try at every phase gate. The manual steps are optional, so this is a minor version.
+
+### Kit-owned changes
+
+- **New `/replan` command** (`replan` in both skill folders): the lane for changing the plan in Production and Post-production, in one session from the owner's request to a commit.
+  - It changes the roadmap (add, cut, edit, reorder, split or merge sub-steps, steps and phases, and their "Done when" lines and gates) and the rest of `docs/DESIGN.md`, and moves items between v1 and the parking lot. In Post-production it does the same for the update being built.
+  - It shows the impact first and changes nothing until the owner approves. Then it mirrors the change in `docs/ROADMAP_STATUS.md` (with the "Next sub-step" and "Art in progress" lines), marks plans for cut or changed sub-steps `Superseded`, sets unmade asset list rows back to "suggested" or "on hold", logs one decision, runs the Doc check, and commits with a `replan:` subject.
+  - It never changes code, tests or assets, and never unticks finished work: rework becomes a new sub-step. Finished IDs never change and cut IDs are never reused. A new item takes the next unused number, even out of numeric order. A step that moves to another phase takes a new ID there, since the Doc check works out a step's phase from its ID.
+- **Playable early.** A new rule under "Also" in the kit rules: the roadmap reaches a rough playable build early (the core loop, or the main workflow, end to end, with placeholder art allowed), every phase ends with a build the owner can try, and every phase gate has a "tried the build" condition.
+  - `/pre-pro` drafts roadmaps that way: a build to run at the end of Phase 1, the core loop or main workflow end to end by the end of Phase 2 at the latest, and a "tried the build" condition at every gate. If v1 scope makes that hard, it says what to cut or push later. Updates and retrofits follow the same rule.
+  - `/qa-docreview` gives the owner a checklist for trying the build at each gate: how to run it, what to try, and what they should see. The gate can't pass until the owner confirms they tried it, even when the gate line is older than this rule. Problems found while trying it become findings. The report template has the row and the checklist.
+- **The kit rules** name `/replan` in the session types, the commands table, the Stages table, rule 3 (items move between v1 and After v1 through `/replan`), "Never edit `docs/DESIGN.md`" (a change the owner asks for follows `/replan`), and the doc map.
+- **Other commands point to `/replan`:** `/talk`'s wrap-up for design doc notes, `/quick-fix` for design doc and roadmap changes, `/plan-it` for flagged work the owner wants in, `/code` when a plan can't be built as written or added work becomes a new sub-step, and `/qa-docreview` for drift that needs a design doc change. `/plan-it` writes a new plan instead of revising a `Superseded` one, and `/code` sends a `Superseded` plan back to `/plan-it`.
+- **Install and tests:** `replan` joins the kit-owned skills. The install test checks every kit skill in both skill folders, and that the Doc check passes a roadmap with IDs out of numeric order, a cut ID, and a moved phase (`tests/roadmap/`).
+
+### Add-ons
+
+- **Game add-on:** the "Reality check" line in `docs/preprod/GAME_DESIGN_CHECKLIST.md` says what playable means for a game: the core loop working end to end, with placeholder art allowed.
+
+### Manual steps
+
+All optional.
+
+1. In `docs/DESIGN.md`, replace the Roadmap intro paragraph that begins "This roadmap is the Production stage" with the new text from `template/docs/DESIGN.md`, through the line about the "tried the build" condition. Write the owner's name for `{{OWNER}}`.
+2. In `docs/ROADMAP_STATUS.md`, replace the checklist item "Roadmap written: ..." with the one in `template/docs/ROADMAP_STATUS.md`, with the owner's name for `{{OWNER}}`.
+3. Run `/replan` once to add a "tried the build" condition to every open phase gate.
+
+With the game add-on, also copy the new "Reality check" line from `addons/game/files/docs/preprod/GAME_DESIGN_CHECKLIST.md` into the project's copy.
+
 ## 2.0.0 — 2026-12-14
 
 The kit now works with any AI coding agent: Claude Code, Codex, Gemini CLI, Antigravity, and opencode, including several on one project at once, each in its own worktree. Required manual steps, so this is a major version.

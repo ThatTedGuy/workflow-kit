@@ -26,7 +26,7 @@ And all of these hold:
 - No new feature or behavior, no design change, no new dependency or asset, and no decision only the owner can make.
 - When rule 7 is on, creative content stays the owner's: fixing a typo in their text is fine; writing new text isn't.
 
-If the input is blank, ask what to fix. If the request fails a limit, say which one and stop without changing anything. Suggest the right path: `/plan-it` for a feature or anything on the roadmap, `/qa-docreview` when the cause of a bug is unknown, `/pre-pro` or `/talk` for a design question.
+If the input is blank, ask what to fix. If the request fails a limit, say which one and stop without changing anything. Suggest the right path: `/plan-it` for a feature or anything on the roadmap, `/qa-docreview` when the cause of a bug is unknown, `/replan` for a change to the design doc or roadmap (`/pre-pro` in Pre-production), `/talk` for a design question.
 
 ## 2. Fix
 

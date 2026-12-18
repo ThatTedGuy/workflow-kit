@@ -18,7 +18,7 @@ Input: $ARGUMENTS
 - **Art in progress:** a sub-step on the "Art in progress" line still counts as open (rule 1). If one comes before the sub-step you'd plan, even the one "Next sub-step" names, say so and ask before going on.
 - **A sub-step ID:** check that it is the next open sub-step. If it is not, tell the owner which one is next (rule 1) and stop unless the owner confirms.
 - **A task description instead of an ID:** find the sub-step it belongs to. If it belongs to none, take it straight to the scope check in section 3, where it will most likely be flagged.
-- **A plan for this sub-step already in `docs/plans/`:** read it and revise it instead of starting over.
+- **A plan for this sub-step already in `docs/plans/`:** read it and revise it instead of starting over. Skip a plan whose status is `Superseded`: write a new plan instead, with a new file name if the old one is taken (such as `<id>-<slug>-2.md`), and link the old plan in it.
 
 ## 2. Gather context
 
@@ -50,7 +50,7 @@ List every piece of work the plan would add, and give each one a verdict:
 - Small helpers the sub-step needs to be built and tested, such as a unit test or a debug readout of a new value, count as IN. Say so in the table.
 - Every IN item must serve at least one design pillar. Name the pillar.
 - **Post-production:** the scope check uses the current update's "Scope" and "Not in this update" lines under "Updates after v1" in `DESIGN.md`, instead of "v1 scope" and "Not in v1". A parking lot idea not picked for this update is OUT (kit rules, "Stages").
-- **If anything is OUT or UNLISTED, or the whole request is: stop.** Show the owner the scope table, say plainly what you would leave out and why, and ask how to go on. Never save a plan that includes flagged work.
+- **If anything is OUT or UNLISTED, or the whole request is: stop.** Show the owner the scope table, say plainly what you would leave out and why, and ask how to go on. If the owner wants the work in, suggest `/replan` to add it to the roadmap or scope first. Never save a plan that includes flagged work.
 
 ## 4. Art check (required, every run)
 

@@ -21,7 +21,7 @@ Progress against the roadmap in [DESIGN.md](DESIGN.md). Tick a sub-step `[x]` in
 - [ ] `AGENTS.md`'s `TODO-DESIGN:` markers filled in: where things stand, Checks, Environment
 - [ ] `docs/ARCHITECTURE.md`'s `TODO-DESIGN:` markers filled in: "At a glance", "Big rules", and "Boundaries and layers"
 - [ ] `docs/CODE_STANDARDS.md`'s `TODO-DESIGN:` markers filled in from the stack's usual style guide, and approved by {{OWNER}}
-- [ ] Roadmap written: phases through polish and the v1 release, every step with a "Done when" line, and every phase with a gate
+- [ ] Roadmap written: phases through polish and the v1 release, a build {{OWNER}} can run at the end of Phase 1 and a rough playable build by the end of Phase 2 at the latest, every step with a "Done when" line, and every phase with a gate that includes a "tried the build" condition
 - [ ] Roadmap copied below as checkboxes
 - [ ] {{OWNER}} approves `docs/DESIGN.md` as the source of truth for v1
 

@@ -39,7 +39,17 @@ TODO-DESIGN: The same list as in AGENTS.md.
 
 Phases hold steps, and steps hold sub-steps. Each sub-step starts with `/plan-it`, and its plan gives the sessions that follow: `/code` → `/review-fix-commit`, with `/art` added when it needs art assets. Each step has a "Done when" line, and each phase ends with a gate.
 
-This roadmap is the Production stage (kit rules, "Stages"). Pre-production isn't in it, since it's what writes the roadmap. The first phase usually sets up the foundations, such as folders, tests, and the build. The last phases cover polish, bug fixing, and the v1 release. Work after release goes under "Updates after v1".
+This roadmap is the Production stage (kit rules, "Stages"). Pre-production isn't in it, since it's what writes the roadmap. Work after release goes under "Updates after v1".
+
+**Playable early.** The roadmap reaches a rough playable build early, and every phase ends with a build {{OWNER}} can run and try. Playable means the core loop works end to end, or for a project that isn't a game, the main workflow. Placeholder art and rough edges are fine. Systems grow in thin slices over the phases, instead of being finished one after another. The usual order, adjusted to fit the project:
+
+1. Foundations, such as folders, tests, and the build, ending with something {{OWNER}} can run by the end of Phase 1.
+2. A rough playable build, by the end of Phase 2 at the latest.
+3. A first polish pass on what's there.
+4. The more detailed work, phase by phase.
+5. Polish again, bug fixing, and the v1 release.
+
+Every phase gate includes a "tried the build" condition marked "({{OWNER}} verifies)", which says what to try.
 
 ### Phase 1 — TODO-DESIGN: name
 

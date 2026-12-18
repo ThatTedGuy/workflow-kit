@@ -29,7 +29,7 @@ $Template = Join-Path $KitRoot 'template'
 $Version = (Get-Content -LiteralPath (Join-Path $KitRoot 'VERSION') -Raw).Trim()
 
 # Kit-owned: what an update replaces. Keep in step with the kit rules' doc map and the README.
-$KitSkills = @('art', 'code', 'plan-it', 'pre-pro', 'qa-docreview', 'quick-fix', 'review-fix-commit', 'talk')
+$KitSkills = @('art', 'code', 'plan-it', 'pre-pro', 'qa-docreview', 'quick-fix', 'replan', 'review-fix-commit', 'talk')
 $KitOwnedTemplatePaths = @('dot-agents/kit') + ($KitSkills | ForEach-Object { "dot-agents/skills/$_" })
 
 # Project-owned files that a project may already have. Install leaves an existing

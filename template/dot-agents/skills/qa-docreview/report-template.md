@@ -51,6 +51,11 @@ Only for gate reviews.
 | Gate condition | Result | Evidence |
 | --- | --- | --- |
 | Code health: no blocker or major code health finding open, or each accepted as tech debt | | |
+| Tried the build: <what to try> (the owner verifies) | | |
+
+**Try the build.** The owner's checklist for the "tried the build" condition: how to run the build, what to try, and what they should see. The gate can't pass until the owner confirms they tried it.
+
+1. <step>
 
 Art, for a project with an asset list: the contact sheets built (one per group, with paths) and what the consistency check found. Its findings go in the table above.
 
@@ -65,7 +70,7 @@ The owner approves or turns down each one under "For the owner". If the project 
 
 ## For the owner
 
-Items only the owner can do: changes to the design doc, creative content, hands-on testing, and approvals.
+Items only the owner can do: changes to the design doc (through `/replan`), creative content, hands-on testing, and approvals.
 
 ---
 

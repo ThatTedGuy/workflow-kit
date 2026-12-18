@@ -42,7 +42,11 @@ One kind per session.
 - When rule 7 is on, the content it names, such as names, story, and user-facing text, stays as placeholders of the kinds under "Placeholder kinds" in AGENTS.md, such as `TODO-CONTENT`, unless the owner wrote it.
 - Every system and feature must serve a pillar. An idea that serves none goes to `docs/AFTER_V1.md`.
 - Write it into `docs/DESIGN.md` under its heading, marked "(draft)" until the owner approves it.
-- **The roadmap item:** split v1 scope into phases, steps, and sub-steps, ending with phases for polish, bug fixing, and the v1 release. Each sub-step should fit one plan from `/plan-it`: a few build parts and, when it needs art, a slice of the asset list. Each step gets a "Done when" line someone can check, and each phase a gate. Copy it into `docs/ROADMAP_STATUS.md` as checkboxes.
+- **The roadmap item:** split v1 scope into phases, steps, and sub-steps, ending with phases for polish, bug fixing, and the v1 release. Each sub-step should fit one plan from `/plan-it`: a few build parts and, when it needs art, a slice of the asset list. Each step gets a "Done when" line someone can check, and each phase a gate. Copy it into `docs/ROADMAP_STATUS.md` as checkboxes. Follow "Playable early" (kit rules, and the roadmap intro in `DESIGN.md`):
+  - Phase 1 ends with a rough build the owner can run and try.
+  - The core loop, or the main workflow for a project that isn't a game, works end to end by the end of Phase 2 at the latest. Systems grow in thin slices over the phases, not one finished system after another.
+  - Every phase gate includes a "tried the build" condition marked "(<owner> verifies)", with the owner's name, which says what to try.
+  - If v1 scope makes this hard, say so and suggest what to cut or push later. Never quietly draft a late playable build.
 - **Project design items:** also work any `/pre-pro` design items listed under "Project additions to the commands" in AGENTS.md, the same way.
 
 ### Retrofit: draft the design doc from existing code
@@ -58,7 +62,7 @@ For a project that had code before the kit (`/setup` adds the retrofit item). Th
   - Technical principles: the ones the code already follows, for the owner to confirm. Copy them to `AGENTS.md` once approved, with the Checks commands and environment.
 - **Draft `docs/CODE_STANDARDS.md`** from the conventions the existing code already follows: its languages and formatter, naming, the patterns it uses (with an example file each), and its error handling. Mark what the code does inconsistently as a question, not a rule. The owner confirms each rule. A project without the doc skips this, and the conventions go in `AGENTS.md` as before.
 - **Fill in `docs/ARCHITECTURE.md`** from the survey: "At a glance", the repo map, a systems index row and card for each system (status Working, Fragile, or Rework), and the boundaries the code keeps now.
-- **Draft the roadmap** for the remaining work only. A good first phase makes the existing code safe to change: tests around the core systems, the license check passing with `-All` (credits for existing assets and packages), and fixes for doc drift. Built work isn't re-planned.
+- **Draft the roadmap** for the remaining work only. A good first phase makes the existing code safe to change: tests around the core systems, the license check passing with `-All` (credits for existing assets and packages), and fixes for doc drift. Built work isn't re-planned. The remaining work follows "Playable early", as in the roadmap item above: if the project isn't playable yet, the phase after that one gets it to a rough playable build.
 - **Tick what the survey settled** on the checklist only with the owner's OK, such as "Stack or engine chosen" when the stack is already fixed. Log each in `docs/DECISIONS.md`.
 - Ask the owner, as multiple choice where possible (rule 9): which unfinished parts are in v1, which are dropped, and the pillars if they're missing.
 
@@ -82,7 +86,7 @@ For a project that had code before the kit (`/setup` adds the retrofit item). Th
 
 - Start from the parking lot rows in `docs/AFTER_V1.md` that the owner marked with this update's version. If none are marked, show the owner the rows and ask which to pick (rule 9); never pick them yourself.
 - Check each idea against the design pillars, and against how the shipped product works now: search the code and `DESIGN.md` for the systems it touches.
-- Write the update under "Updates after v1" in `DESIGN.md`, following its template: scope, what's not in it, and phases with "Done when" lines and gates. The last phase releases the update. Phase numbers carry on from the last phase before.
+- Write the update under "Updates after v1" in `DESIGN.md`, following its template: scope, what's not in it, and phases with "Done when" lines and gates. The last phase releases the update. Phase numbers carry on from the last phase before. The update follows "Playable early", as in the roadmap item above: its first phase gets a rough version of the update's main feature into a build the owner can try, and every gate has a "tried the build" condition.
 - Risky ideas can get a question in `docs/preprod/QUESTIONS.md` and a prototype first, the same way as in pre-production.
 - On the owner's approval, mark the update approved, copy its phases into `docs/ROADMAP_STATUS.md`, and set the Next sub-step line to its first sub-step.
 
