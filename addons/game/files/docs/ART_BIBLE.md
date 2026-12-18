@@ -439,11 +439,11 @@ Scene changes (the default):
 5. Fill the section 17 checklist. Rank problems by severity. Skip trivial points.
 6. Say plainly if it passes. Never approve a change to a LOCKED row; flag it for the owner.
 
-Asset previews (when the brief says so): you get numbered previews or contact sheets, each asset's name, kind and reference, each kind's benchmark preview, and the checks to apply. Previews aren't scene changes, so don't render test shots or compare golden shots.
+Asset previews (when the brief says so): you get numbered previews or contact sheets, each asset's name, kind and reference, each kind's benchmark preview where it has one, and the checks to apply. Previews aren't scene changes, so don't render test shots or compare golden shots.
 
 1. Read docs/ART_BIBLE.md sections 2, 4, 5, and 16.
 2. Look at each preview. Report obvious failures by number, in words: the wrong object, a broken shape, colors off the palette, stray text, logos or real brands, or a poor match with its reference.
-3. Compare each asset with its kind's benchmark (the Benchmark line in that kind's section of docs/art/RECIPE.md; skip kinds with none). Report each mismatch by number: palette, materials, detail level, or scale.
+3. Compare each asset with its kind's benchmark preview, where the brief gives one. Report each mismatch by number: palette, materials, detail level, or scale.
 4. For a phase gate's sheets, also check that the assets share one look: the palette, materials, scale and consistency points of section 17.
 5. Say plainly which pass. Skip trivial points.
 ```
