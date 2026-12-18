@@ -11,7 +11,7 @@ This is the Art track (see the kit rules). Each session makes a batch, shows it,
 
 Input: $ARGUMENTS
 
-**Rare cases** are in `rare-cases.md` in this skill's folder. Read only the part you need, when it comes up: sketch mode, sub-steps that build the recipe, QA report mode, a cut-off session, the owner taking over an asset, and recipe changes mid-session.
+**Rare cases** are in `rare-cases.md` in this skill's folder. Read only the part you need, when it comes up: sketch mode, sub-steps that build the recipe, QA report mode, a cut-off session, the owner taking over an asset, recipe changes mid-session, and changing a benchmark.
 
 **Names used below.** "The helper" is `.agents/kit/tools/art-list.ps1` and "the sheet script" is `.agents/kit/tools/contact-sheet.ps1`, both run like the checks in AGENTS.md. "The asset list" is `docs/art/ASSET_LIST.md` and the group files in `docs/art/assets/`. "The recipe" is `docs/art/RECIPE.md`. "The scratch folder" is the one the recipe names, or `.art-scratch/`. The art bible, art lint, golden shots, the art reviewer, the art QA list and the asset check apply only if the project has them.
 
@@ -28,6 +28,7 @@ Input: $ARGUMENTS
 - **Which input:**
   - **A sub-step ID**, only if it exactly matches one in `docs/ROADMAP_STATUS.md`: planned mode.
   - **A QA report**, only if it matches a report in `docs/qa/`: `rare-cases.md`, "QA report mode".
+  - **A benchmark change** (the owner names a kept asset as its kind's benchmark): `rare-cases.md`, "Changing a benchmark".
   - **Blank:** look at the "Art in progress" line, then the "Next sub-step" line. If one names an art sub-step with rows "to make", work on it, the one in progress first. If its remaining rows are all suggested or on hold, say so and ask (rule 9): approve rows, or finish the sub-step. Otherwise ask what to make.
   - **Anything else** is a request on the spot (section 3). `/art 3 kitchen chairs` is a request, not an ID.
 - **Planned mode checks:**
@@ -60,6 +61,7 @@ For a request, up to 3 assets, from request to commit in this session, like `/qu
 - **More than 3 assets:** add them as suggested rows (Sub-step `-`), commit the rows, and say the next step is for the owner to approve them and give them a sub-step. Make nothing.
 - **Duplicates:** search the asset list with `-Find`. If a row already matches, make that row instead of adding a second. Otherwise add a row in the group it fits: Sub-step `-`, status "to make", and the reference the owner gave (`owner's photo` for their own photo or scan). Every asset `/art` makes has a row.
 - **No recipe, or no section for this kind:** `rare-cases.md`, "Sketch mode". A section marked Draft doesn't count.
+- **Textures:** when the recipe has a "found texture" section, a texture can be a `found texture` row. If another section could also make it, follow the project's own rule on sources, or ask which (rule 9).
 
 ## 4. Get the batch
 
@@ -77,7 +79,7 @@ For a request, up to 3 assets, from request to commit in this session, like `/qu
   - A tool the recipe doesn't already list gets its license checked and its entry added first. A license outside rule 6's list stops for the owner's OK.
   - One entry covers a folder: "Generated with A, B and C", with a `- Files:` line naming the art folder (ending in `/`). The row doesn't repeat the tools.
   - If `.agents/kit-settings.psd1` sets `ArtCreditFolders`, a broad entry for a folder above those art folders no longer covers them: the entry must name the art folder or the files.
-  - The owner's own photo or scan, if committed, needs an own-work entry; one folder entry can cover all of them. A store asset or anything else third party gets a normal entry, and a store license off rule 6's list needs the owner's OK each time.
+  - The owner's own photo or scan, if committed, needs an own-work entry; one folder entry can cover all of them. A store asset, a found texture, or anything else third party gets a normal entry, and a store license off rule 6's list needs the owner's OK each time.
 - **Scratch folder:** if `.gitignore` doesn't list it, ask before adding it.
 - **Before the batch:** do what the recipe's "Before every batch" says, and say if a step costs money per run, and how many runs.
 
@@ -85,6 +87,7 @@ For a request, up to 3 assets, from request to commit in this session, like `/qu
 
 - Run the recipe, with one command for the whole batch where it allows. Start long generator and render jobs in the background and check on them rarely.
 - For a step the owner does by hand, give the recipe's click steps and wait.
+- **Found textures:** search the recipe's sites only when the agent's tools can reach the web. If they can't, say so, and ask the owner to download one into the recipe's source folder or to hold the row. Then follow the recipe's steps in order, license and `CREDITS.md` entry first.
 - As soon as an asset is made, set its row to "waiting for review" (edit the row at the file and line the helper printed), so a cut-off session can be picked up.
 - Raw output and rejected tries go in the scratch folder.
 
@@ -97,12 +100,14 @@ For a request, up to 3 assets, from request to commit in this session, like `/qu
 ## 8. The contact sheet and the owner's reply
 
 - **Previews:** render each one the way the recipe says (in the project's test lighting, if it has one), into the scratch folder.
-- **Pre-check:** before the owner sees them, a subagent with its own context looks at the previews, so the images stay out of this session's cost. Use the project's art reviewer in its "Asset previews" mode, if it has one. It gets only the previews, each row's name, kind and reference, and the recipe's checks, and reports obvious failures in words: wrong object, broken geometry, stray text, logos or real brands. Remake each failure once (as in section 7) or flag it. If the tool can't start a subagent, look at the previews in this session instead: the pre-check only saves tokens.
-- **The sheet:** write a CSV list in the scratch folder with the columns Number, Label, File, Flag, and run the sheet script with `-List <list> -Out <scratch folder>/sheet-<date>.html`, adding `-Open` if the recipe says so. Number the batch from 1; redone assets keep their numbers. Give the owner the path, and offer any number at full size. For things that move or make sound, the recipe says whether they go on the sheet or in a numbered list.
+- **Pre-check:** before the owner sees them, a subagent with its own context looks at the previews, so the images stay out of this session's cost. Use the project's art reviewer in its "Asset previews" mode, if it has one. It gets only the previews, each row's name, kind and reference, the saved preview of each kind's benchmark, and the recipe's checks, and reports obvious failures in words: wrong object, broken geometry, stray text, logos or real brands, or a clear mismatch with the benchmark. Remake each failure once (as in section 7) or flag it. If the tool can't start a subagent, look at the previews in this session instead: the pre-check only saves tokens.
+- **The sheet:** write a CSV list in the scratch folder with the columns Number, Label, File, Flag, Benchmark, and run the sheet script with `-List <list> -Out <scratch folder>/sheet-<date>.html`, adding `-Open` if the recipe says so. Number the batch from 1; redone assets keep their numbers. Give the owner the path, and offer any number at full size. For things that move or make sound, the recipe says whether they go on the sheet or in a numbered list.
+- **Benchmarks:** when an asset's kind has a benchmark (its recipe section's Benchmark line), put the benchmark's saved preview in the Benchmark column. The sheet shows the two side by side, and the owner judges the new asset against the benchmark.
 - **The reply** is one line for the whole batch (rule 9's exception, the same when multiple-choice questions are off), such as "keep 1-6 and 8, redo 7 too shiny, cut 9". The words: **keep**, **redo** (with a note), **sketch** (keep as a placeholder), **hold** (set aside, still needed), **cut** (no longer needed). An asset the reply doesn't mention stays "waiting for review" and comes back on the next sheet.
 - **Repeat back** what you understood in one short line before acting. Ask only if something is unclear, and confirm before a cut.
 - **Act on it,** saving the reply in each row's notes:
   - **keep:** status kept, today's date in Kept. Save its preview where the recipe says (by default `docs/art/previews/<group>/<name>.png`). The first time the project saves a preview, add one own-work `CREDITS.md` entry for `docs/art/previews/`.
+  - **First of a kind:** when the batch keeps the first assets of a kind with no benchmark (no other kept row of that kind; `-Status kept` shows each row's kind), ask (rule 9) whether to make one the benchmark. Offer up to three of them, the lowest number first, and "not yet". On a pick, write the kind's Benchmark line in the recipe with the saved preview, and log it in `docs/DECISIONS.md`. Never set or replace a benchmark without the owner's pick.
   - **redo:** add 1 to Tries, and take it through sections 6 to 8 again in this session.
   - **sketch:** status sketch. **hold:** status on hold. **cut:** status cut, and remove its files the way the recipe's "Remove cleanly" says.
 - **Tries:** after the owner sends one asset back a third time, stop and ask (rule 9): try again with a change the owner describes; use another source (a licensed store asset, or a scan of a real object); make a simpler version; or set it aside (on hold or cut). The owner can always say to keep going.
@@ -126,7 +131,7 @@ For a request, up to 3 assets, from request to commit in this session, like `/qu
   - The Build check, if the recipe says imports can break the build. Tests and the Code check don't run, since `/art` changes no code.
   - **Large files:** for each new file type, if `.gitattributes` has Git LFS lines (`filter=lfs`), check `git check-attr filter -- <file>`. If the type isn't covered, stop and ask.
   - Anything listed for `/art` under "Project additions to the commands" in AGENTS.md.
-- **Commit,** once per session, staging by path only: the kept assets (sketches included) and their committed sources, saved previews, the asset list files, `CREDITS.md`, the plan, `docs/ROADMAP_STATUS.md` and `docs/DECISIONS.md` if changed, and the expected files from section 2.
+- **Commit,** once per session, staging by path only: the kept assets (sketches included) and their committed sources, saved previews, the asset list files, `CREDITS.md`, the plan, the recipe, `docs/ROADMAP_STATUS.md` and `docs/DECISIONS.md` if changed, and the expected files from section 2.
   - Subject: `<sub-step id> art: <what changed>`, or `Art: <what changed>` on the spot. Body: a few plain lines.
   - Never push unless the owner asks.
 

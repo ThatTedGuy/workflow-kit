@@ -56,3 +56,13 @@ The owner can take over a single asset at any point: swap the reference, use the
 - **Settings** (which generator, step order, tool settings): change them only with the owner's OK. A lasting change gets one entry in `docs/DECISIONS.md`; a change for one asset is an override in its row.
 - **Budgets** aren't recipe settings. Changing one is an art bible change, with the owner's OK.
 - **Script code:** never patch a script mid-batch. A bug in a recipe script goes to `/quick-fix`, or to the Build track if it's bigger, so the fix gets tested. Finish or stop the batch, and say which session fixes it.
+
+## Changing a benchmark
+
+Only the owner sets or replaces a kind's benchmark. They can do it at any time: in any `/art` session, or as the whole request, such as `/art make the oak barrel the prop model benchmark`.
+
+- Check other sessions' work first (`SKILL.md` section 2), since this changes the recipe.
+- The asset must be kept (not a sketch) and have a saved preview. Find its row with `-Find`.
+- Repeat back the change in one line, then write the kind's Benchmark line in the recipe and log it in `docs/DECISIONS.md`.
+- Commit the recipe and the log, staging by path. Subject: `Art: <kind> benchmark`.
+- **The benchmark is cut or remade:** say so when you repeat back the reply, and ask (rule 9): pick another kept asset, or leave the kind with no benchmark for now.

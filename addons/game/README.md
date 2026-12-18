@@ -64,6 +64,7 @@ In "Kit settings", the "Add-ons" line lists `game`.
   > - **Game design item:** work through `docs/preprod/GAME_DESIGN_CHECKLIST.md` with the owner, one or a few topics per session. Write each answer in the home the checklist names, and tick the topic. A topic that doesn't fit the game is marked N/A with the owner's OK.
   > - **Art and UI item:** with the owner, set the values `docs/ART_BIBLE.md` and `docs/UI_GUIDE.md` mark as settled in pre-production, and mark each LOCKED or DRAFT. The rest stay OPEN until a step needs them.
   > - **Performance item:** fill in `docs/PERFORMANCE.md` with the owner: the target hardware, the target frame rate, and the split by system. Ask the choices as multiple choice (rule 9).
+  > - **Roadmap item, art order:** the first playable build uses placeholder art. After it, and before bulk asset work starts, the roadmap has the owner approve the art test scene, the material library (`docs/ART_BIBLE.md` section 7), and the first benchmarks (`docs/art/RECIPE.md`). Locking the look never delays the playable build.
 
 - **`/plan-it`, extra reading:**
 

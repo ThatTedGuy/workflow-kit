@@ -7,6 +7,41 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 2.2.0 — 2026-12-18
+
+Two additions to the Art track that keep assets in one look: benchmark assets, and found textures processed the same way every time. The manual steps are optional, so this is a minor version.
+
+### Kit-owned changes
+
+- **Benchmarks.** Each Kind section of the recipe template has a "Benchmark" line: one kept asset, and its saved preview, that every later asset of that kind must match. It starts empty, and only the owner sets or replaces it.
+  - When a batch keeps the first assets of a kind with no benchmark, `/art` asks (multiple choice) whether to make one of them the benchmark. It writes the recipe line only on the owner's pick, and logs it in `docs/DECISIONS.md`.
+  - The owner can pick a different kept asset at any time (`rare-cases.md`, "Changing a benchmark"). If the benchmark is cut or remade, `/art` asks for another or none.
+  - On the contact sheet, each new asset of a kind with a benchmark is shown next to it, and the owner judges it against the benchmark. The image pre-check gets the benchmark previews too.
+- **Found textures.** The recipe template has a new "Kind: found texture" section for textures found online, such as CC0 scans from Poly Haven or ambientCG. The steps, in order: license first (rule 6, `CREDITS.md` entry with the source page link before use); keep the original download untouched in a source folder the recipe names; process it the same way every time (palette, detail level, texel density, roughness range, tiling); then the normal `/art` loop.
+  - `/art` can make `found texture` rows in planned and on-the-spot sessions. It searches only when the agent's tools can reach the web; otherwise it says so and the owner downloads the texture into the source folder.
+- **The contact sheet script** (`contact-sheet.ps1`) takes an optional `Benchmark` column: the benchmark's saved preview. That tile spans two columns and shows the new preview and the benchmark side by side. A missing benchmark file is flagged and fails like a missing preview.
+- **Tests:** the install test checks a tile with a benchmark and a missing benchmark file. `tests/art/sheet.csv` has a benchmark row.
+
+### Add-ons
+
+- **Game add-on:**
+  - `docs/ART_BIBLE.md`: Part A says what benchmarks are and points to `docs/art/RECIPE.md` for the list. Section 7 has a new row, "Texture detail level", which found textures are simplified to. The art reviewer brief's "Asset previews" mode (Part D, item 4) compares each asset with its kind's benchmark and reports mismatches in palette, materials, detail level and scale. The art lint list (Part D, item 5) checks texture sizes and texel density for found textures too.
+  - `README.md`: a new `/pre-pro` line for `AGENTS.md`, "Roadmap item, art order": the art test scene, the material library and the first benchmarks are approved after the first playable build, which uses placeholder art, and before bulk asset work starts.
+
+### Manual steps
+
+All optional.
+
+1. In `docs/art/RECIPE.md`, add the Benchmark paragraph below the intro and a `- **Benchmark:** none yet.` line to each Kind section, from `.agents/skills/art/recipe-template.md`.
+2. To use found textures, copy the "Kind: found texture" section from the same file into `docs/art/RECIPE.md`, and fill it in through the Build track.
+
+With the game add-on, also:
+
+1. In `docs/ART_BIBLE.md`, add the "Benchmarks" paragraph at the end of Part A's "The fix: seven layers", the "Texture detail level" row in section 7, and the two texture lines in Part D, item 5, from `addons/game/files/docs/ART_BIBLE.md`. Write the owner's name for `{{OWNER}}`.
+2. In `docs/art/ART_REVIEWER.md`, if the project has one, replace the "Asset previews" part with the new one from Part D, item 4.
+3. If the project's art lint exists, add checks for found textures' sizes and texel density.
+4. In `AGENTS.md`, under "Project additions to the commands", add the "Roadmap item, art order" line under `/pre-pro`, from section 2 of `addons/game/README.md`.
+
 ## 2.1.0 — 2026-12-18
 
 A new command, `/replan`, for changing the plan once production starts, and roadmaps that reach a playable build early, with a build to try at every phase gate. The manual steps are optional, so this is a minor version.

@@ -4,6 +4,8 @@ How each kind of art asset is made in this project: the steps, the checks, the p
 
 This file and its scripts belong to the project. They're written and changed through the Build track, and the owner approves them. `/art` may change a setting here (which generator, step order, a tool setting) only with the owner's OK, and a lasting change gets an entry in `docs/DECISIONS.md`. Changes to script code go to `/quick-fix` or the Build track, so they get tested. Budgets live in the art bible, if the project has one: point to it, don't copy it.
 
+Each kind has a **Benchmark** line: one kept asset that every later asset of that kind must match. Only the owner sets or replaces a benchmark. The agent writes the line only after the owner picks the asset, and logs it in `docs/DECISIONS.md`.
+
 ## Shared settings
 
 - **Scratch folder** (git-ignored): `.art-scratch/`. Raw output, contact sheets, rejected tries, and sketch scripts.
@@ -26,3 +28,26 @@ Copy this section once per kind, such as `prop model`, `texture`, `icon` or `sou
 - **Remove cleanly:** how to delete one asset in this engine so nothing is left behind.
 - **Budgets:** the art bible section that applies, or "none".
 - **Credits:** the `CREDITS.md` entry that covers this kind's files, such as one "Generated with ..." entry for its folder.
+- **Benchmark:** none yet. Once the owner sets it: the kept asset's name and its saved preview, such as `wooden crate`, `docs/art/previews/storage/wooden crate.png`.
+
+## Kind: found texture
+
+A texture found online and used because it fits the art style. Keep this section if the project uses found textures, and delete it otherwise. Free CC0 sites such as Poly Haven and ambientCG are mostly photo scans, so every found texture goes through the same steps, in this order. The section numbers below are from the game add-on's art bible; a project without one names where it keeps each value.
+
+- **Where to look:** the sites to search first, such as Poly Haven and ambientCG. `/art` searches only when the agent's tools can reach the web. Otherwise it says so, and the owner downloads the texture into the source folder.
+- **Source folder:** where original downloads are kept, such as `art-source/found/`, and whether it's committed.
+
+1. **License first.** Only a license kit rule 6 allows. Write the `CREDITS.md` entry before the texture is used, with the source page link, and a `- Files:` line naming the original and the processed copy.
+2. **Keep the original.** The download stays untouched in the source folder. Only the processed copy goes into the game.
+3. **Process it the same way every time,** with the tool and command for each step:
+   - Shift its colors onto the project palette (section 4).
+   - Simplify fine detail to the texture detail level (section 7).
+   - Scale it to the texel density (section 7), within the texture sizes (section 15).
+   - Keep its roughness inside the range of the material it goes into (section 7).
+   - Check that it tiles with no visible seam.
+4. **Then the normal `/art` loop:** the art lint, or the project's asset check, on the processed copy; its preview next to this kind's benchmark on the contact sheet; and the owner's keep or redo.
+
+- **Preview:** how each preview is rendered, such as tiled across a plane in the project's test lighting.
+- **Where it goes:** the folder for processed textures.
+- **Remove cleanly:** delete the processed copy and its original, and any `CREDITS.md` lines that named only them.
+- **Benchmark:** none yet. Once the owner sets it: the kept texture's name and its saved preview.

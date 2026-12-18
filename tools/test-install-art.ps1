@@ -77,6 +77,16 @@ Check 'contact sheet: an image, a sound and a clip, numbered and linked' ($r.Cod
 Add-Content -LiteralPath $csv -Value '4,gone,.art-scratch/gone.png,'
 $r = Run-Sheet
 Check 'contact sheet: a missing file is flagged and fails' ($r.Code -eq 1 -and $r.Output -match '4 \.art-scratch/gone\.png' -and $r.Html -match 'File not found') $r.Output
+Set-Content -LiteralPath $csv -Encoding utf8 -Value @('Number,Label,File,Flag,Benchmark', '1,crate,.art-scratch/crate.png,,',
+    '2,new crate,.art-scratch/crate.png,,.art-scratch/crate.png')
+$r = Run-Sheet
+Check 'contact sheet: an asset with a benchmark is shown next to it' ($r.Code -eq 0 -and
+    ([regex]::Matches($r.Html, '<figure class="tile wide">')).Count -eq 1 -and ([regex]::Matches($r.Html, '<img src="crate\.png"')).Count -eq 3 -and
+    $r.Html -match '(?s)<span class="side">New</span>.*<span class="side">Benchmark: crate</span>.*<span class="num">2</span> new crate') $r.Output
+Add-Content -LiteralPath $csv -Value '3,other crate,.art-scratch/crate.png,,.art-scratch/gone.png'
+$r = Run-Sheet
+Check 'contact sheet: a missing benchmark is flagged and fails' ($r.Code -eq 1 -and $r.Output -match '3 benchmark \.art-scratch/gone\.png' -and
+    $r.Html -match '<figure class="tile wide flagged">') $r.Output
 Write-Output 'Art checks: doc check and license check'
 function Run-ArtDoc {
     Push-Location $artProject

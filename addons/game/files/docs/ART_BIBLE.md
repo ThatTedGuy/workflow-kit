@@ -43,6 +43,8 @@ The loop for look work on the whole scene (lighting, post-processing, shaders, t
 
 Single assets made by `/art` (a prop, a texture, a sound) follow its own loop instead: the recipe's checks and the art lint on each asset, the reviewer's "Asset previews" mode (Part D), then {{OWNER}} keeps or redoes each one on the contact sheet. Keeping one makes no golden shot and no decision entry.
 
+**Benchmarks:** one kept asset per kind, such as one rock or one crate, that every later asset of that kind must match. Each new asset is shown next to its benchmark on the contact sheet. The list lives in the Benchmark lines of `docs/art/RECIPE.md`, not here, and only {{OWNER}} sets or replaces one.
+
 ## Engine terms
 
 This bible uses general terms. Once the engine is chosen, use its names in the filled-in sections and setup files.
@@ -186,6 +188,7 @@ Most of the look lives here. Tune it in the art test scene first, then record th
 | Texture sources | CC0 scans only, such as Poly Haven or ambientCG | | OPEN |
 | Master shaders every material uses | `WorldLit` with tint, wear, dirt, and moss inputs | | OPEN |
 | Texel density by distance class | 512 px/m near, 256 px/m props, 128 px/m far | | OPEN |
+| Texture detail level: the finest detail a texture keeps (found textures are simplified to it) | Nothing finer than 2 cm; photo grain and pores painted out | | OPEN |
 | Albedo range | 30 to 240 sRGB (matches section 4) | | OPEN |
 | Roughness | 0.4 to 0.95; never one flat value across a surface | | OPEN |
 | Metallic | 0 or 1 only; 1 only on bare metal | | OPEN |
@@ -436,12 +439,13 @@ Scene changes (the default):
 5. Fill the section 17 checklist. Rank problems by severity. Skip trivial points.
 6. Say plainly if it passes. Never approve a change to a LOCKED row; flag it for the owner.
 
-Asset previews (when the brief says so): you get numbered previews or contact sheets, each asset's name, kind and reference, and the checks to apply. Previews aren't scene changes, so don't render test shots or compare golden shots.
+Asset previews (when the brief says so): you get numbered previews or contact sheets, each asset's name, kind and reference, each kind's benchmark preview, and the checks to apply. Previews aren't scene changes, so don't render test shots or compare golden shots.
 
 1. Read docs/ART_BIBLE.md sections 2, 4, 5, and 16.
 2. Look at each preview. Report obvious failures by number, in words: the wrong object, a broken shape, colors off the palette, stray text, logos or real brands, or a poor match with its reference.
-3. For a phase gate's sheets, also check that the assets share one look: the palette, materials, scale and consistency points of section 17.
-4. Say plainly which pass. Skip trivial points.
+3. Compare each asset with its kind's benchmark (the Benchmark line in that kind's section of docs/art/RECIPE.md; skip kinds with none). Report each mismatch by number: palette, materials, detail level, or scale.
+4. For a phase gate's sheets, also check that the assets share one look: the palette, materials, scale and consistency points of section 17.
+5. Say plainly which pass. Skip trivial points.
 ```
 
 **5. What the art lint can check** (pick what fits, and add more as rules get broken):
@@ -449,7 +453,8 @@ Asset previews (when the brief says so): you get numbered previews or contact sh
 - [ ] Color literals (constructors, hex strings) in code outside the tokens code
 - [ ] Fog, ambient, or light values set outside the one lighting script
 - [ ] Materials not on the master shader or master material
-- [ ] Texture imports above the size limit or in the wrong color space
+- [ ] Texture imports above the size limit or in the wrong color space, found textures included
+- [ ] Texel density outside section 7, found textures included: a texture's pixel size over the real-world size one tile covers
 - [ ] Banned post effects in any post-processing profile
 - [ ] Post-processing overrides in scenes or levels instead of the shared profiles
 - [ ] File names that break the naming rules
