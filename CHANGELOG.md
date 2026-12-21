@@ -7,6 +7,15 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 2.2.1 — 2026-12-20
+
+A fix to the license check's pre-commit run. No manual steps, so this is a patch.
+
+### Kit-owned changes
+
+- **License check with `-Staged`** (`check-credits.ps1`, run by the pre-commit hook): it now reads the staged lines of a package file that was already committed, such as `Packages/manifest.json` or `package.json`. Before, the `--cached` flag reached Git one character at a time, Git failed, and the check read no lines, so a newly added package with no `CREDITS.md` entry got through. Happened in both PowerShell 7 and Windows PowerShell 5.1. Runs without `-Staged`, and `-All` runs, weren't affected.
+- If that Git call fails, the check now stops with "License check could not run" and blocks the commit, instead of passing quietly.
+
 ## 2.2.0 — 2026-12-18
 
 Two additions to the Art track that keep assets in one look: benchmark assets, and found textures processed the same way every time. The manual steps are optional, so this is a minor version.

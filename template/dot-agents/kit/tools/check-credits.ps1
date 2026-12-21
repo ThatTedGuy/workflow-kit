@@ -289,9 +289,15 @@ foreach ($f in $files) {
             # For a package file that already existed, only check the lines added since the last commit.
             git -C $root cat-file -e "HEAD:./$f" 2>$null
             if ($LASTEXITCODE -eq 0) {
-                $diffArgs = if ($Staged) { @('--cached') } else { @() }
-                $lines = @(git -C $root -c core.quotepath=off diff @diffArgs --relative HEAD -- $f |
-                    Where-Object { $_.StartsWith('+') -and -not $_.StartsWith('+++') } |
+                # Wrapped in @() so it stays an array: an if returning a one-item array unrolls to a
+                # string, and splatting a string passes it to git one character at a time.
+                $diffArgs = @(if ($Staged) { '--cached' })
+                $diff = @(git -C $root -c core.quotepath=off diff @diffArgs --relative HEAD -- $f)
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Host "License check could not run: git diff failed for $f."
+                    exit 1
+                }
+                $lines = @($diff | Where-Object { $_.StartsWith('+') -and -not $_.StartsWith('+++') } |
                     ForEach-Object { $_.Substring(1) })
             }
         }
