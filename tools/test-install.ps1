@@ -84,7 +84,8 @@ Check 'AGENTS.md points to the code standards' ($agents -match 'docs/CODE_STANDA
 Check 'AGENTS.md has the Code check row' ($agents -match '(?m)^\| Code check \| `pwsh -NoProfile -File \.agents/kit/tools/check-code\.ps1`')
 $settingsJson = $null
 try { $settingsJson = Get-Content -LiteralPath (Join-Path $project '.claude/settings.json') -Raw | ConvertFrom-Json } catch { }
-Check '.claude/settings.json parses, with both keys' ($settingsJson -and $settingsJson.autoMemoryEnabled -eq $false -and $settingsJson.autoCompactWindow -eq 400000)
+Check '.claude/settings.json parses, turns off automatic memory, and leaves the compaction size to the user' ($settingsJson -and $settingsJson.autoMemoryEnabled -eq $false -and
+    $settingsJson.PSObject.Properties.Name -notcontains 'autoCompactWindow')
 Check 'VERSION written' ((Get-Content -LiteralPath (Join-Path $project '.agents/kit/VERSION') -Raw).Trim() -eq $Version)
 foreach ($s in $Skills) {
     foreach ($folder in @('.agents/skills', '.claude/skills')) {
@@ -206,7 +207,7 @@ Set-Content -LiteralPath (Join-Path $hasSettings '.gemini/settings.json') -Value
 $r = Run-Install @('-Project', $hasSettings, '-Answers', $Answers)
 $kept = (Get-Content -LiteralPath (Join-Path $hasSettings '.claude/settings.json') -Raw).Trim()
 Check 'keeps a project''s own .claude/settings.json and says what to add' ($r.Code -eq 0 -and $kept -eq '{ "model": "mine" }' -and
-    $r.Output -match 'Kept the project''s own \.claude/settings\.json' -and $r.Output -match 'autoCompactWindow') $r.Output
+    $r.Output -match 'Kept the project''s own \.claude/settings\.json' -and $r.Output -match 'autoMemoryEnabled') $r.Output
 $keptGemini = (Get-Content -LiteralPath (Join-Path $hasSettings '.gemini/settings.json') -Raw).Trim()
 Check 'keeps a project''s own .gemini/settings.json and says what to add' ($keptGemini -eq '{ "theme": "mine" }' -and
     $r.Output -match 'Kept the project''s own \.gemini/settings\.json' -and $r.Output -match 'context\.fileName') $r.Output

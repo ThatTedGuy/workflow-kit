@@ -35,7 +35,7 @@ $KitOwnedTemplatePaths = @('dot-agents/kit') + ($KitSkills | ForEach-Object { "d
 # Project-owned files that a project may already have. Install leaves an existing
 # one as it is, instead of refusing, and says what to add to it (/setup step 3).
 $KeepIfPresent = @{
-    '.claude/settings.json' = 'autoMemoryEnabled (false) and autoCompactWindow (400000)'
+    '.claude/settings.json' = 'autoMemoryEnabled (false)'
     '.gemini/settings.json' = 'context.fileName, set to AGENTS.md'
 }
 

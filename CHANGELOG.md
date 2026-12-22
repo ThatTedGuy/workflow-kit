@@ -7,6 +7,22 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 2.2.2 — 2026-12-22
+
+The kit no longer sets when Claude Code compacts a long session. The manual step is optional and there are no new features, so this is a patch.
+
+### Kit-owned changes
+
+- **Kit rules:** the doc map's `.claude/settings.json` row no longer lists `autoCompactWindow`.
+
+### New installs
+
+- `.claude/settings.json` no longer has `"autoCompactWindow": 400000`. A project's settings outrank a user's own, so the line silently overrode the size each user had set with `/autocompact`. `/setup` and install no longer suggest adding it.
+
+### Manual steps
+
+- Optional: remove the `"autoCompactWindow": 400000` line from the project's `.claude/settings.json`, so each user's own setting applies. Keep it to go on compacting every session there at 400,000 tokens.
+
 ## 2.2.1 — 2026-12-20
 
 A fix to the license check's pre-commit run. No manual steps, so this is a patch.
