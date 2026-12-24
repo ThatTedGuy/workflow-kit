@@ -43,6 +43,7 @@ Follow the kit rules, "Token use".
 - Search `docs/DESIGN.md` and `docs/ROADMAP_STATUS.md` for the affected headings and IDs, then read those ranges. Read the Vision and Design pillars too.
 - List the plans in `docs/plans/` for those IDs, and read their Status lines and "Coding notes".
 - If the project has an asset list, read the affected rows with `.agents/kit/tools/art-list.ps1`: `-Summary <id>` for a sub-step's rows, `-Find <text>` for others.
+- Search the tech debt rows (kit rules, "Each fact in one home") for the affected IDs.
 - For a scope move, search `docs/AFTER_V1.md` and the parking lot in `DESIGN.md` for the item.
 - To find the next unused IDs, also search `docs/DECISIONS.md` and the plan file names for IDs in the affected steps and phases: a cut ID is gone from the roadmap, but it's never reused.
 - Anything listed for `/replan` under "Project additions to the commands" in AGENTS.md.
@@ -55,6 +56,7 @@ Give the owner a short list:
 - **Finished or started work it touches:** ticked items, and open sub-steps whose plans show build parts or art already done. Ticked items stay ticked; rework becomes a new sub-step.
 - **Plans** that no longer match.
 - **Asset list rows** that no longer match, and any ID on the "Art in progress" line that's affected.
+- **Tech debt rows** that name a cut or renumbered sub-step, and the sub-step you suggest for each row whose own is cut.
 - **Scope:** anything moving between v1 and After v1, and the design pillar each new item serves. A new item that serves no pillar goes to the parking lot (kit rules, "Also").
 - **Next sub-step:** where the line will point after the change.
 - **Playable builds:** whether the roadmap still reaches a playable build early, and every phase still ends with a build the owner can try (kit rules, "Playable early"). Flag it if the change breaks that.
@@ -80,6 +82,7 @@ Then ask for approval with a multiple-choice prompt (rule 9). Each choice the ch
   - Add a dated line under Notes: what changed, and that the decision log has the reasons.
 - **Plans:** a plan for a cut or changed sub-step gets its Status line set to `Superseded (the owner, YYYY-MM-DD)`, plus one line on why. The file stays as history, and the next `/plan-it` writes a new plan. A plan for a sub-step that only moved stays as it is, apart from the renames above.
 - **Asset list:** rows for a cut or changed sub-step that aren't made yet ("suggested" or "to make") go back to "suggested", or to "on hold", as the owner says. Rows already made keep their status: never delete a kept asset. A row whose sub-step was cut gets `-` in its Sub-step column, or the ID of the sub-step that takes it over, with a note naming the cut ID.
+- **Tech debt rows:** a row that names a renumbered sub-step gets the new ID. One that names a cut sub-step gets the one the owner picked.
 - **Scope moves,** only the items the owner named:
   - Into v1: take its row out of `docs/AFTER_V1.md` and out of the parking lot in `DESIGN.md`, and add it to v1 scope, and to the roadmap if it needs work.
   - Out of v1: take it out of v1 scope and out of the roadmap (open items only), and add a row for it to `docs/AFTER_V1.md` and the parking lot in `DESIGN.md`.

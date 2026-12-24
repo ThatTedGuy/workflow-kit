@@ -33,6 +33,7 @@ Read only what the plan needs (kit rules, "Token use"): search for a heading, th
 - In `docs/CODE_STANDARDS.md`, search for the sections the work needs, such as the patterns to use, the banned patterns, and naming. A project without it uses the code conventions in AGENTS.md.
 - In `docs/LESSONS.md`, if the project has it, search "Applies to" for the systems, folders, and kind of work this touches. The plan's Approach names each lesson that applies and how the plan follows it.
 - In `docs/ARCHITECTURE.md`, if the project has it, read the systems index (section 4), then the cards (section 5) of the systems the work touches, the big rules (section 2), and the boundaries (section 6).
+- **Tech debt:** search the tech debt rows (kit rules, "Each fact in one home") for this sub-step's ID and for the systems it touches. Each match that isn't Fixed goes in the plan as work, or the plan says why it waits and which sub-step it moves to.
 - Read the existing code the work will touch, and any tools the project already has, so the plan reuses them. Search the code for anything that already does part of the work, so the plan reuses it instead of adding a second version.
 - Anything listed for `/plan-it` under "Project additions to the commands" in AGENTS.md.
 
@@ -48,6 +49,7 @@ List every piece of work the plan would add, and give each one a verdict:
 | UNLISTED | Not in `DESIGN.md` at all. | Leave out; flag it; offer to add it to `docs/AFTER_V1.md` |
 
 - Small helpers the sub-step needs to be built and tested, such as a unit test or a debug readout of a new value, count as IN. Say so in the table.
+- A tech debt row the plan takes in counts as IN. Name the row in the table. A row that would add a feature or change the design isn't tech debt: give it its own verdict.
 - Every IN item must serve at least one design pillar. Name the pillar.
 - **Post-production:** the scope check uses the current update's "Scope" and "Not in this update" lines under "Updates after v1" in `DESIGN.md`, instead of "v1 scope" and "Not in v1". A parking lot idea not picked for this update is OUT (kit rules, "Stages").
 - **If anything is OUT or UNLISTED, or the whole request is: stop.** Show the owner the scope table, say plainly what you would leave out and why, and ask how to go on. If the owner wants the work in, suggest `/replan` to add it to the roadmap or scope first. Never save a plan that includes flagged work.

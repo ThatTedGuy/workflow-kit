@@ -7,6 +7,38 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 2.3.0 — 2026-12-24
+
+Minor review findings no longer get written down and lost. Before, `/review-fix-commit` left them in the plan's "Review notes", which nobody reads after the commit, and `/plan-it` never looked at the tech debt table. The manual steps are optional, so this is a minor version.
+
+### Kit-owned changes
+
+- **`/review-fix-commit`:**
+  - It fixes small, safe minor findings in the same review: those in the new work with the other fixes, and those in older code in the cleanup commit. It leaves one only when a later step deletes that code, or the fix needs the owner's OK.
+  - Each finding left gets a tech debt row naming the sub-step that settles it, and is listed in the summary to the owner. A remark with nothing to fix isn't a finding.
+  - It sets the rows the work settled to Fixed, and changes the step on rows the plan moved.
+- **`/plan-it`** searches the tech debt rows for the sub-step's ID and the systems it touches. Each match goes in the plan as work, or the plan says why it waits and which sub-step it moves to. A row taken in counts as IN in the scope check. The plan template has a line for this.
+- **`/qa-docreview`** reports, at each gate and code health review, every tech debt row that isn't Fixed and names no open sub-step. This replaces the subagent's check for rows open for more than one phase, which flagged rows correctly waiting for a later one. A finding the owner accepts as tech debt names its sub-step too. The report template has a line for this.
+- **`/replan`** updates the tech debt rows that name a sub-step it cuts or renumbers.
+- **`/quick-fix`** sets a tech debt row to Fixed when the fix settles it.
+- **Kit rules:** "Each fact in one home" says where findings left for later go: the tech debt table in `docs/ARCHITECTURE.md`, or, in a project without that doc, lines under "Notes" in `docs/ROADMAP_STATUS.md`.
+
+### New installs
+
+- `docs/ARCHITECTURE.md`, section 12: says the Plan column names the sub-step that settles the row.
+
+### Manual steps
+
+Both optional.
+
+- In `docs/ARCHITECTURE.md` section 12, add this sentence after "closed when it's fixed", and name a sub-step in each open row that has none: "The Plan column names the sub-step that settles the row, such as 2.3.1, and what it will do: `/plan-it` searches this table for its sub-step's ID, and a row that names no open sub-step is reported at the phase gate."
+- If the project added its own version of these rules to `AGENTS.md` under "Project additions to the commands", remove it after this update:
+  - the `/plan-it` "Leftovers from earlier reviews" bullet
+  - the `/review-fix-commit` "minor findings" block
+  - the first `/qa-docreview` bullet, on going through the tech debt table
+
+  Also remove any pointer to those additions in `docs/ARCHITECTURE.md` section 12.
+
 ## 2.2.2 — 2026-12-22
 
 The kit no longer sets when Claude Code compacts a long session. The manual step is optional and there are no new features, so this is a patch.

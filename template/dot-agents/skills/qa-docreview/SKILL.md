@@ -73,13 +73,14 @@ The reviews in `/review-fix-commit` see one change at a time. Some problems only
 - **Architecture doc drift:** the repo map, systems index, and cards against the code.
 - **Dead code and unused systems.**
 - **Systems marked Working that have no tests.**
-- **Tech debt rows** open for more than one phase.
 
 Check each finding the subagent returns against the file and line it names before it goes in the report, and drop any that don't hold. Code health findings have the type "code health", and the report's "Code health" section gets the verdict. A project without `docs/ARCHITECTURE.md` skips the boundary and drift checks, with a note.
 
+**Tech debt rows** (kit rules, "Each fact in one home"). This session checks these itself, against `docs/ROADMAP_STATUS.md`. Report each row that isn't Fixed and names no open sub-step: its step is done or was cut, or it names none. The suggested fix is to do it now, or to name the open sub-step that will.
+
 **Lessons, at a gate,** if the project has `docs/LESSONS.md`: search it for lessons whose "Stale when" has come true, lessons that didn't apply all phase, and lessons ready to become a standing rule in `docs/CODE_STANDARDS.md` or `docs/ARCHITECTURE.md`. List them under "Lessons" in the report, for the owner to approve. Also list lessons to merge if the file holds more than about 30.
 
-**Blocking:** a phase gate can't pass while a blocker or major code health finding is open. The owner can accept one as tech debt, with a row in the tech debt table in `docs/ARCHITECTURE.md` and an entry in `docs/DECISIONS.md`; then it stops blocking.
+**Blocking:** a phase gate can't pass while a blocker or major code health finding is open. The owner can accept one as tech debt, with a tech debt row naming the sub-step that settles it and an entry in `docs/DECISIONS.md`; then it stops blocking.
 
 ## 5. Phase gate (when the focus is a gate)
 

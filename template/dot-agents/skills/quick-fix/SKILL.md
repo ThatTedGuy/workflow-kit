@@ -21,7 +21,7 @@ A quick fix is one of:
 
 And all of these hold:
 
-- **At most 3 files changed**, counting tests and docs, but not the fix log entry in `docs/ARCHITECTURE.md`.
+- **At most 3 files changed**, counting tests and docs, but not the fix log entry in `docs/ARCHITECTURE.md` or a tech debt row set to Fixed.
 - **No new files.**
 - No new feature or behavior, no design change, no new dependency or asset, and no decision only the owner can make.
 - When rule 7 is on, creative content stays the owner's: fixing a typo in their text is fine; writing new text isn't.
@@ -50,7 +50,8 @@ If the input is blank, ask what to fix. If the request fails a limit, say which 
 
 - If the fix involved a choice, such as which of two values, log it in `docs/DECISIONS.md` (rule 4) in the same commit.
 - Add an entry to the fix log in `docs/ARCHITECTURE.md` (what changed, why, and any earlier fix it replaces) in the same commit, if the project has that doc.
-- Don't touch `docs/ROADMAP_STATUS.md`: quick fixes aren't roadmap work.
+- If the fix settles a tech debt row (kit rules, "Each fact in one home"), set it to Fixed in the same commit.
+- Don't touch anything else in `docs/ROADMAP_STATUS.md`: quick fixes aren't roadmap work.
 - Stage by path: only the files this fix changed and its doc updates. Never `git add -A` or `git add .`: other sessions may have uncommitted work side by side.
 - Commit message subject: `Quick fix: <what changed>`, then a line or two on why.
 - Never push unless the owner asks.

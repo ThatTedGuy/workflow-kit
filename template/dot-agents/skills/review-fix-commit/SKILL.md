@@ -53,10 +53,14 @@ Messy code that no review catches can sink a project, so this step looks past th
 
 Flag only what would break, mislead, or slow down a reader, not formatting taste. "Clean" is a valid result. Give a verdict, then rank the findings critical, worth fixing, or minor, and record them under "Clean code" in "Review notes".
 
-- **In the new work:** fix critical and worth-fixing findings in step 5, like any other finding.
-- **In older code in the touched files:** keep it out of this commit. Fix critical and worth-fixing items in a separate cleanup commit after it (step 7).
-- **Needs the owner's OK:** a cleanup that changes behavior, and any file split. If the owner says not now, log it in the tech debt table in `docs/ARCHITECTURE.md`.
-- **Minor findings** stay in "Review notes" only.
+These rules cover the findings from step 2 too:
+
+- **In the new work:** fix every finding in step 5, minor ones included, unless the rules below leave it.
+- **In older code in the touched files:** keep it out of this commit. Fix critical and worth-fixing items, and small, safe minor ones, in a separate cleanup commit after it (step 7).
+- **Needs the owner's OK:** a cleanup that changes behavior, any file split, and a minor fix that isn't small and safe.
+- **Leave a minor finding only when** a later step deletes that code, or the fix needs the owner's OK.
+- **Each finding left gets a tech debt row** (kit rules, "Each fact in one home"), since nobody reads a plan's "Review notes" after its commit. Its Plan column names the sub-step that settles it: the next open one that works on that code or, if none does, the last open one in the phase (in the next phase, if this one has none left).
+- **A remark with nothing to fix isn't a finding.** Leave it out.
 
 ## 4. License check (blocking)
 
@@ -89,6 +93,7 @@ Run the License check from the "Checks" table in AGENTS.md. If it says `none`, c
   - Each fact goes in its one home (kit rules, "Each fact in one home"): the review's decisions in `DECISIONS.md`, how systems are built and connected in `docs/ARCHITECTURE.md` (with a fix log entry for each round of fixes), a system's changes in its reference doc, and what each check showed in the plan's "Review notes". Leave older notes as they are.
   - Tick a step's "Done when" line only once it is true. If the owner has to verify it, leave it open, add a dated note, and say so.
 - **`docs/ARCHITECTURE.md`, system cards:** move the plan's "Systems" into it: a systems index row and a card for each new system, and the changes to each changed card, all updated to match what was built. If what was built differs from the approved card in its job or its boundaries, that's a finding for the owner, not a quiet update: ask before committing. A project without the doc skips this.
+- **Tech debt rows:** add one for each finding left (step 3), and set the rows this work settled to Fixed. Change the step on any row the plan moved. A row the cleanup commit settles is set to Fixed in that commit.
 - **`docs/LESSONS.md`,** if the project has it: add a lesson when the review found a problem likely to come back: one fixed twice, one the reviews keep finding, or one that cost a lot of time. For QA fixes, also add the lessons the report proposed. Follow the doc's entry format, with a "Stale when" line, and don't write one that only restates a rule in `docs/CODE_STANDARDS.md`. Drop or promote lessons only as a QA report's gate review lists, with the owner's OK.
 - **`docs/DECISIONS.md`:** add an entry for each decision made (date, decision, reason, rejected options, who decided). Read only the last few entries, then add yours at the bottom.
 - **The plan or QA report:** fill in "Review notes" and set its status to `Done`. For a plan whose "Sessions" puts `/art` after this session, such as one that builds the recipe, leave it `Approved`: the session that ticks the sub-step sets `Done`.
@@ -100,7 +105,7 @@ Run the License check from the "Checks" table in AGENTS.md. If it says `none`, c
 - Commit message:
   - Subject: `<sub-step id>: <what changed>`. For QA fixes, use `QA <report date>: <what changed>`.
   - Body: a few plain-language lines.
-- **Cleanup commit,** when step 3 found critical or worth-fixing items in older code: fix them after the work's commit, run the tests again, and commit them on their own with the subject `Cleanup <sub-step id or QA date>: <what changed>`. Leave out anything still waiting for the owner's OK.
+- **Cleanup commit,** when step 3 found items to fix in older code: fix them after the work's commit, run the tests again, and commit them on their own with the subject `Cleanup <sub-step id or QA date>: <what changed>`. Leave out anything still waiting for the owner's OK.
 - Never push unless the owner asks.
 
 ## 8. Tell the owner
@@ -110,6 +115,7 @@ In plain language:
 - What was committed.
 - What the review fixed.
 - The clean-code verdict, one line per finding, what the cleanup commit changed, and anything waiting for the owner's OK.
+- Each finding left, why, and the sub-step that settles it.
 - The test results, and the license check result.
 - Exactly how to test it, as a short numbered checklist (kit rule 8): for a plan, its "How the owner tests it" steps, matching what was built; for QA fixes, steps written from "Fixes made". If it uses a terminal, start with the `cd` into the repo folder.
 - Which sub-step is next.

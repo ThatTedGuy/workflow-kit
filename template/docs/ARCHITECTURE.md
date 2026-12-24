@@ -150,7 +150,7 @@ What each third-party package or library is used for. Licenses and credits live 
 
 ## 12. Tech debt
 
-Known shortcuts, weak spots, and risks in the code. Rows are added when one is found, and closed when it's fixed. Open questions for {{OWNER}} go in `docs/preprod/QUESTIONS.md`, not here.
+Known shortcuts, weak spots, and risks in the code. Rows are added when one is found, and closed when it's fixed. The Plan column names the sub-step that settles the row, such as 2.3.1, and what it will do: `/plan-it` searches this table for its sub-step's ID, and a row that names no open sub-step is reported at the phase gate. Open questions for {{OWNER}} go in `docs/preprod/QUESTIONS.md`, not here.
 
 | Item | Where | What could go wrong | Plan | Status (Open, Planned, Fixed) |
 | --- | --- | --- | --- | --- |
