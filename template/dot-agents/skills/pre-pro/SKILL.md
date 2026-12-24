@@ -33,7 +33,7 @@ Follow the kit rules, "Token use".
 
 ## 3. Do the work
 
-One kind per session.
+One kind per session. Whenever you draft part of `docs/DESIGN.md`, mark anything the owner leaves undecided "Open" (kit rules, ""Open" lines in the design doc"), with what's undecided and the sub-step that settles it, or the phase if no sub-step is known yet. Before the roadmap exists, leave the step out: the roadmap item adds it.
 
 ### Design: draft a design doc section
 
@@ -47,6 +47,7 @@ One kind per session.
   - The core loop, or the main workflow for a project that isn't a game, works end to end by the end of Phase 2 at the latest. Systems grow in thin slices over the phases, not one finished system after another.
   - Every phase gate includes a "tried the build" condition marked "(<owner> verifies)", with the owner's name, which says what to try.
   - If v1 scope makes this hard, say so and suggest what to cut or push later. Never quietly draft a late playable build.
+  - Give each "Open" line in the design doc the sub-step that settles it, or the phase if no sub-step fits yet.
 - **Project design items:** also work any `/pre-pro` design items listed under "Project additions to the commands" in AGENTS.md, the same way.
 
 ### Retrofit: draft the design doc from existing code

@@ -42,7 +42,7 @@ For everything built so far, or for the focus area, compare the code with `docs/
 For each mismatch, quote the `DESIGN.md` line and give the file and line in the code. Then say which side looks wrong:
 
 - **The code:** the agent fixes it.
-- **The design doc:** only the owner can change it. Recommend `/replan` for the change.
+- **The design doc:** only the owner can change it. Recommend `/replan` for the change, except for an "Open" line the work has settled: `/review-fix-commit` settles that (section 5).
 
 ## 3. QA
 
@@ -88,6 +88,11 @@ Mark each condition in the gate line PASS, FAIL, or "the owner verifies", with t
 
 **Trying the build** (kit rules, "Playable early"). The report gives the owner a short checklist for the gate's "tried the build" condition, in the rule 8 style: how to run the build, what to try, and what they should see. The condition stays "the owner verifies" until the owner confirms they tried it, and the gate can't pass without it. That holds for a gate line that doesn't name the condition yet, from a roadmap drafted before the rule: add it to the report's gate table all the same, and note that `/replan` can add it to the gate line. Problems the owner reports while trying the build become findings, like any other.
 
+**"Open" lines in the design doc** (kit rules, ""Open" lines in the design doc"). Check the ones in `docs/DESIGN.md` against `docs/ROADMAP_STATUS.md`. Report each one whose sub-step or phase is done, or whose sub-step was cut. The phase at this gate counts as done, but when a line names a sub-step too, the sub-step decides. Only count the lines that name no step. These findings don't block the gate. The suggested fix:
+
+- **The owner's answer is in `docs/DECISIONS.md`:** the agent owns the finding, and `/review-fix-commit <report name>` settles the line.
+- **It isn't:** the owner owns the finding: answer it, or name the open sub-step that will. `/review-fix-commit <report name>` then logs the answer and updates the line.
+
 **Workflow review.** Look back at how the phase's work went, not the work itself. Search the phase's plans and QA reports (their "Coding notes", "Fixes made", and "Review notes"), the decision log, and `git log` for:
 
 - Sessions that ran long: build parts that hit the checkpoint, or sub-steps that needed extra `/code` sessions.
@@ -124,4 +129,4 @@ Tell the owner, in plain language:
 - Anything blocking.
 - The items only the owner can do: design doc changes (through `/replan`), creative content, hands-on testing, such as trying the build at a gate, and approvals.
 
-Next, `/code <report name>` fixes the agent's items, then `/review-fix-commit` commits them. Art findings go to `/art <report name>`, which commits its own fixes.
+Next, `/code <report name>` fixes the agent's items, then `/review-fix-commit` commits them. Art findings go to `/art <report name>`, which commits its own fixes. When the only fixes left are "Open" lines, go straight to `/review-fix-commit <report name>`.

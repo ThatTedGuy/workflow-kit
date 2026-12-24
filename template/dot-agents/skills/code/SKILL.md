@@ -36,7 +36,7 @@ Input: $ARGUMENTS
 - **Standards:** follow the technical principles in AGENTS.md and `docs/CODE_STANDARDS.md`; read it whole, it's short. A project without it follows the code conventions in AGENTS.md. When rule 7 is on, use placeholders of the kinds under "Placeholder kinds" in AGENTS.md, such as `TODO-CONTENT`, for the content it names.
 - Anything listed for `/code` under "Project additions to the commands" in AGENTS.md.
 - **Docs you must not touch here:**
-  - Do not edit `docs/DESIGN.md`.
+  - Do not edit `docs/DESIGN.md`. Leave a QA finding about an "Open" line for `/review-fix-commit`.
   - Do not tick anything in `docs/ROADMAP_STATUS.md`; the review session does that.
 
 ## 3. Check the work

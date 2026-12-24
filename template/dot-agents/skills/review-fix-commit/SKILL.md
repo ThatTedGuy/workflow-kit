@@ -30,7 +30,7 @@ Check each point, and note what you find:
 - **Code check:** run the Code check from the same table. It must pass for the new work. What it lists as older code goes to the clean-code review (section 3). If the table has no Code check row, or says `none`, step 3 checks the limits by hand.
 - **Docs:**
   - Any tool that was added or changed is documented.
-  - `docs/DESIGN.md` was not edited, unless the owner asked for it.
+  - `docs/DESIGN.md` was not edited, unless the owner asked for it. This session settles its "Open" lines later, in section 6.
 - Anything listed for `/review-fix-commit` under "Project additions to the commands" in AGENTS.md.
 
 ## 3. Clean-code review
@@ -96,6 +96,12 @@ Run the License check from the "Checks" table in AGENTS.md. If it says `none`, c
 - **Tech debt rows:** add one for each finding left (step 3), and set the rows this work settled to Fixed. Change the step on any row the plan moved. A row the cleanup commit settles is set to Fixed in that commit.
 - **`docs/LESSONS.md`,** if the project has it: add a lesson when the review found a problem likely to come back: one fixed twice, one the reviews keep finding, or one that cost a lot of time. For QA fixes, also add the lessons the report proposed. Follow the doc's entry format, with a "Stale when" line, and don't write one that only restates a rule in `docs/CODE_STANDARDS.md`. Drop or promote lessons only as a QA report's gate review lists, with the owner's OK.
 - **`docs/DECISIONS.md`:** add an entry for each decision made (date, decision, reason, rejected options, who decided). Read only the last few entries, then add yours at the bottom.
+- **"Open" lines in `docs/DESIGN.md`** (kit rules, ""Open" lines in the design doc"): settle each one this work answered. Look for the ones that name the sub-step, the ones the plan or report lists, and the ones in the part of the design this work built, even if they name no step.
+  - Replace the marker with the answer in a few words, and name where the values live, such as a settings file: "Open: how many results a page shows (Phase 2, 2.3.1)" becomes "25 results a page, set in `search.json`".
+  - Use only an answer the owner approved that's in `docs/DECISIONS.md`. If there's none, ask the owner and log the answer first, or leave the line "Open".
+  - If only part is settled, keep the rest "Open" with the sub-step that settles it. A line the plan or the owner moved gets its new sub-step.
+  - Change nothing else in the design doc, and check that with `git diff docs/DESIGN.md`.
+  - Give each line before and after in "Review notes".
 - **The plan or QA report:** fill in "Review notes" and set its status to `Done`. For a plan whose "Sessions" puts `/art` after this session, such as one that builds the recipe, leave it `Approved`: the session that ticks the sub-step sets `Done`.
 - **Doc check:** run the Doc check from the "Checks" table in AGENTS.md and fix any problems it lists. If it says `none`, check by hand that `ROADMAP_STATUS.md` matches the roadmap in `DESIGN.md` and that "Next sub-step" points at the first open one not on the "Art in progress" line.
 
@@ -116,6 +122,7 @@ In plain language:
 - What the review fixed.
 - The clean-code verdict, one line per finding, what the cleanup commit changed, and anything waiting for the owner's OK.
 - Each finding left, why, and the sub-step that settles it.
+- Each "Open" line changed in the design doc, before and after.
 - The test results, and the license check result.
 - Exactly how to test it, as a short numbered checklist (kit rule 8): for a plan, its "How the owner tests it" steps, matching what was built; for QA fixes, steps written from "Fixes made". If it uses a terminal, start with the `cd` into the repo folder.
 - Which sub-step is next.

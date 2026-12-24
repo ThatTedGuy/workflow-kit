@@ -29,6 +29,8 @@ Lessons that apply (from `docs/LESSONS.md`), each with how this plan follows it,
 
 Tech debt rows that match this sub-step or its systems: each one taken in as work, or why it waits and the sub-step it moves to, or "None".
 
+"Open" lines in `docs/DESIGN.md` that name this sub-step or belong to what it builds: each one quoted, with the open question or decision that settles it, or why it waits and the sub-step it moves to, or "None".
+
 ## Systems
 
 The systems this work adds or changes (`/plan-it` section 5). `/review-fix-commit` moves these into `docs/ARCHITECTURE.md` when the work is committed.

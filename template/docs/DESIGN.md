@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}} — Design
 
-The single source of truth for v1. The session commands look for the sections below by these names, so keep the headings.
+The single source of truth for v1. The session commands look for the sections below by these names, so keep the headings. Anything left undecided is marked "Open", with what's undecided and the sub-step that settles it, or the phase if no sub-step is known yet. `/review-fix-commit` replaces the marker with {{OWNER}}'s answer once the work settles it.
 
 **Status:** Draft (pre-production). TODO-DESIGN: when {{OWNER}} approves it, write "Approved ({{OWNER}}, YYYY-MM-DD)".
 

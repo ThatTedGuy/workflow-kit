@@ -7,6 +7,28 @@ One entry per kit version. `tools/install.ps1 -Update` prints every entry newer 
 
 Versions: **patch** fixes kit-owned files only; **minor** adds features, with any manual steps optional; **major** has at least one required manual step. Projects on the old mixed layout count as 0.x.
 
+## 2.3.1 — 2026-12-24
+
+"Open" lines in the design doc get settled by the work that answers them. Before, the answer was only in the decision log and the code, and the line still said "Open". A design doc with no "Open" lines works as before.
+
+### Kit-owned changes
+
+- **Kit rules:** say what an "Open" line is, and let `/review-fix-commit` settle one. This is the one exception to "Never edit `docs/DESIGN.md` unless the owner asks".
+- **`/pre-pro`** marks anything left undecided "Open", with the sub-step or phase that settles it.
+- **`/plan-it`** turns each "Open" line that fits the sub-step into a question for the owner, or says why it waits and where it moves. The plan template has a line for this.
+- **`/review-fix-commit`** replaces a settled marker with the owner's logged answer, keeps any unsettled part "Open", and shows each line before and after.
+- **`/code`** leaves findings about "Open" lines to `/review-fix-commit`.
+- **`/qa-docreview`** lists, at each gate, "Open" lines whose sub-step or phase is done or was cut. `/review-fix-commit` settles them, with no `/replan` session. The report template has a line for this.
+- **`/replan`** updates "Open" lines that name a sub-step it cuts or renumbers.
+
+### New installs
+
+- `docs/DESIGN.md`: a line at the top on marking undecided things "Open".
+
+### Manual steps
+
+None needed. Optional: copy that line into your own `docs/DESIGN.md`.
+
 ## 2.3.0 — 2026-12-24
 
 Minor review findings no longer get written down and lost. Before, `/review-fix-commit` left them in the plan's "Review notes", which nobody reads after the commit, and `/plan-it` never looked at the tech debt table. The manual steps are optional, so this is a minor version.

@@ -60,6 +60,8 @@ Only for gate reviews.
 
 Art, for a project with an asset list: the contact sheets built (one per group, with paths) and what the consistency check found. Its findings go in the table above.
 
+**"Open" lines in the design doc:** how many are left, how many of those name no step, and the findings for lines whose step is done or was cut.
+
 ## Workflow review
 
 Only for gate reviews. How the phase's work went, and up to three suggested changes to the workflow (`/qa-docreview` section 5).
